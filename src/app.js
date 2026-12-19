@@ -1,13 +1,14 @@
-import { siteConfig as exampleSiteConfig } from '../config/site.config.example.js';
 import { convertRis, OUTPUT_FORMATS } from './converter.js';
 import { messages, translate } from './i18n.js';
 
-let siteConfig = exampleSiteConfig;
+let siteConfig;
 let configMissing = false;
 try {
   const configModule = await import('../config/site.config.js');
   siteConfig = configModule.siteConfig;
 } catch {
+  const configModule = await import('../config/site.config.example.js');
+  siteConfig = configModule.siteConfig;
   configMissing = true;
 }
 
