@@ -12,7 +12,7 @@ Thank you for improving risbiber. These rules apply to every contributor and eve
 6. **Preserve the AGPL license.** Do not remove or replace `LICENSE`. Contributions are accepted under the project's AGPL-3.0-or-later terms. Do not add proprietary or incompatible license terms.
 7. **Keep the UI simple and accessible.** Retain the one-input/one-output workflow. Use semantic HTML, associated labels, keyboard-operable controls, visible focus states, sufficient contrast, and status announcements. Check both themes and narrow screens.
 8. **Keep languages complete.** Add or update every configured catalog when changing a visible string. Do not hardcode a new user-facing string only in `app.js` or HTML. Test catalog key consistency.
-9. **Keep configuration operator-friendly.** Site-specific privacy and legal text belongs in `config/site.config.js`, copied from `config/site.config.js.example`, not in converter logic. Do not invent an operator's legal identity or contact details.
+9. **Keep configuration operator-friendly.** Site-specific privacy and legal text belongs in `config/site.config.js`, copied from `config/site.config.example.js`, not in converter logic. Do not invent an operator's legal identity or contact details.
 10. **Make focused changes.** Follow the existing module boundaries and style. Do not reformat unrelated files, add generated artifacts, or change unrelated behavior.
 
 ## Engineering expectations

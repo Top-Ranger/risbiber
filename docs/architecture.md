@@ -17,7 +17,7 @@ src/ris-parser.js          RIS tokenizer and record model
 src/converter.js           RIS-to-BibTeX/biblatex mapping and serialization
 src/i18n.js                Catalog selection and message interpolation
 locales/                   English and German UI strings
-config/site.config.js.example Example operator configuration and fallback
+config/site.config.example.js Example operator configuration and fallback
 config/site.config.js      Local operator configuration (gitignored)
 server.mjs                 Loopback-only static file server
 tests/                     Node built-in unit tests
@@ -51,7 +51,7 @@ BibTeX or biblatex string ----> output textarea / clipboard / local Blob downloa
 
 `src/converter.js` is also pure and browser-independent. It exposes `convertRis`, `convertRecords`, citation-key and name helpers, and the two `OUTPUT_FORMATS` values. `convertRis` returns `{ output, warnings, recordCount }`; `convertRecords` returns the serialized string.
 
-`src/app.js` is the only module that accesses browser APIs. It loads `config/site.config.js` when present and otherwise falls back to `config/site.config.js.example` with a localized warning. It calls the pure converter, renders status and warnings with `textContent`, and never persists reference text. The small `server.mjs` process has no conversion logic.
+`src/app.js` is the only module that accesses browser APIs. It loads `config/site.config.js` when present and otherwise falls back to `config/site.config.example.js` with a localized warning. It calls the pure converter, renders status and warnings with `textContent`, and never persists reference text. The small `server.mjs` process has no conversion logic.
 
 ## RIS record model and mappings
 

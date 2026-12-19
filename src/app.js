@@ -1,4 +1,4 @@
-import { siteConfig as exampleSiteConfig } from '../config/site.config.js.example';
+import { siteConfig as exampleSiteConfig } from '../config/site.config.example.js';
 import { convertRis, OUTPUT_FORMATS } from './converter.js';
 import { messages, translate } from './i18n.js';
 
