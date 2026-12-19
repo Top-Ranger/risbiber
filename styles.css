@@ -218,6 +218,7 @@ h1 {
 }
 
 .toolbar {
+  flex-wrap: wrap;
   margin-bottom: 1.25rem;
 }
 

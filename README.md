@@ -14,6 +14,7 @@ The logo shows a confident beaver in sunglasses—the “rizz” part—with buc
 ## Features
 
 - Two output modes selected with a switch: traditional **BibTeX** and **biblatex (Biber)**.
+- Configurable Biber publication-date precision: full date or year only.
 - Multiple RIS records, repeated authors and keywords, common reference types, continuation lines, and CRLF input.
 - Readable, deterministic, unique citation keys.
 - English and German UI languages, with browser-language detection.
@@ -43,7 +44,8 @@ There is nothing to install and no build command to run. Serve the repository ro
 1. Paste RIS data containing `TY  - ...` records and `ER  -` terminators into **RIS input**.
 2. Choose **BibTeX** or **biblatex (Biber)**.
 3. Edit the input or select **Convert**. Conversion also runs automatically after a short pause.
-4. Copy the output or download it as a `.bib` file.
+4. For Biber output, choose **Full date** or **Year only** for the publication date. This choice lasts for the current session; access dates (`urldate`) remain unchanged.
+5. Copy the output or download it as a `.bib` file.
 
 The **Load example** button provides a working sample. Parser warnings are shown below the editors; a missing final `ER` is converted with a warning rather than silently discarded.
 
@@ -54,7 +56,7 @@ Biber is a bibliography processor, not a separate citation-file syntax. The **bi
 | RIS information | BibTeX mode | biblatex/Biber mode |
 | --- | --- | --- |
 | Journal title | `journal` | `journaltitle` |
-| Publication date | `year` | `date`, including month/day when supplied |
+| Publication date | `year` | `date`, with full precision or year only |
 | Place | `address` | `location` |
 | Thesis institution | `school` | `institution` |
 | Chapters | `@inbook` | `@incollection` |
@@ -77,6 +79,7 @@ Edit `config/site.config.js` to configure the site without changing the converte
 
 - `defaultLanguage` and `languages`: available UI languages. Add a catalog in `locales/` and register it in `src/i18n.js` when adding a language.
 - `defaultFormat`: `bibtex` or `biber`.
+- `defaultBiberDateFormat`: `full` (the default) or `year`; used when the session starts and ignored for BibTeX output.
 - `defaultTheme`: `system`, `light`, or `dark`.
 - `sourceUrl`: source-code link shown in the footer; an empty value hides it.
 - `privacyPolicy` and `legalNotice`: text keyed by language. Empty text hides the corresponding footer button. Add the operator's actual legal notice before deploying publicly; no legal identity is invented by the project.

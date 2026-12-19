@@ -5,6 +5,11 @@ export const OUTPUT_FORMATS = Object.freeze({
   BIBER: 'biber',
 });
 
+export const BIBER_DATE_FORMATS = Object.freeze({
+  FULL: 'full',
+  YEAR: 'year',
+});
+
 const ENTRY_TYPES = {
   bibtex: {
     JOUR: 'article',
@@ -178,7 +183,7 @@ function entryType(record, format) {
   return ENTRY_TYPES[format][record.type] ?? (format === 'biber' && ONLINE_TYPES.has(record.type) ? 'online' : 'misc');
 }
 
-function recordFields(record, format) {
+function recordFields(record, format, biberDateFormat) {
   const biber = format === OUTPUT_FORMATS.BIBER;
   const fields = [];
   const add = (name, value) => {
@@ -198,7 +203,10 @@ function recordFields(record, format) {
   }
 
   const published = dateValue(first(record, 'PY', 'Y1', 'DA'));
-  add(biber ? 'date' : 'year', biber ? published.date : published.year);
+  const biberDate = biberDateFormat === BIBER_DATE_FORMATS.YEAR
+    ? published.year || published.date
+    : published.date;
+  add(biber ? 'date' : 'year', biber ? biberDate : published.year);
   add('volume', first(record, 'VO', 'VL'));
   add('number', first(record, 'IS'));
   add('pages', pageRange(record));
@@ -259,11 +267,15 @@ export function convertRecords(records, options = {}) {
   if (!Object.values(OUTPUT_FORMATS).includes(format)) {
     throw new RangeError(`Unsupported output format: ${format}`);
   }
+  const biberDateFormat = options.biberDateFormat ?? BIBER_DATE_FORMATS.FULL;
+  if (!Object.values(BIBER_DATE_FORMATS).includes(biberDateFormat)) {
+    throw new RangeError(`Unsupported Biber date format: ${biberDateFormat}`);
+  }
 
   const usedKeys = new Set();
   const entries = records.map((record) => {
     const key = createCitationKey(record, usedKeys);
-    const fields = recordFields(record, format);
+    const fields = recordFields(record, format, biberDateFormat);
     const type = entryType(record, format);
     if (fields.length === 0) {
       return `@${type}{${key}}`;

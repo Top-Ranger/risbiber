@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  BIBER_DATE_FORMATS,
   convertRis,
   convertRecords,
   createCitationKey,
@@ -68,6 +69,44 @@ test('converts a journal record to biblatex fields for Biber', () => {
   assert.doesNotMatch(output, /journal =/);
   assert.doesNotMatch(output, /year =/);
   assert.doesNotMatch(output, /address =/);
+});
+
+test('emits only the publication year for Biber when requested', () => {
+  const { output } = convertRis(article, {
+    format: OUTPUT_FORMATS.BIBER,
+    biberDateFormat: BIBER_DATE_FORMATS.YEAR,
+  });
+
+  assert.match(output, /date = \{2024\}/);
+  assert.doesNotMatch(output, /date = \{2024-02-03\}/);
+  assert.match(output, /urldate = \{2025-01-02\}/);
+});
+
+test('keeps BibTeX years unchanged when Biber year-only dates are requested', () => {
+  const { output } = convertRis(article, {
+    format: OUTPUT_FORMATS.BIBTEX,
+    biberDateFormat: BIBER_DATE_FORMATS.YEAR,
+  });
+
+  assert.match(output, /year = \{2024\}/);
+  assert.doesNotMatch(output, /date =/);
+});
+
+test('preserves an unparseable Biber publication date in year-only mode', () => {
+  const input = 'TY  - JOUR\nTI  - Title\nPY  - unknown\nER  -';
+  const { output } = convertRis(input, {
+    format: OUTPUT_FORMATS.BIBER,
+    biberDateFormat: BIBER_DATE_FORMATS.YEAR,
+  });
+
+  assert.match(output, /date = \{unknown\}/);
+});
+
+test('rejects unsupported Biber date formats', () => {
+  assert.throws(() => convertRis(article, {
+    format: OUTPUT_FORMATS.BIBER,
+    biberDateFormat: 'month',
+  }), RangeError);
 });
 
 test('maps book chapters, conferences, theses, reports, and online resources', () => {

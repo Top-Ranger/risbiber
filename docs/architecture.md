@@ -37,7 +37,7 @@ parseRis(source) ----> warnings for malformed or incomplete records
 record = { type, fields: [{ tag, value }], startLine }
     |
     v
-convertRecords(records, { format })
+convertRecords(records, { format, biberDateFormat })
     |
     +--> createCitationKey(record, usedKeys)
     |
@@ -51,7 +51,7 @@ BibTeX or biblatex string ----> output textarea / clipboard / local Blob downloa
 
 `src/ris-parser.js` has no DOM or Node dependencies. It recognizes two-character uppercase RIS tags, preserves repeated fields in input order, supports continuation lines, and returns both records and warnings. `TY` starts a record and `ER` finishes it. A new `TY` or end-of-input closes an unterminated record with a warning. Empty input or input without records raises `RisParseError`.
 
-`src/converter.js` is also pure and browser-independent. It exposes `convertRis`, `convertRecords`, citation-key and name helpers, and the two `OUTPUT_FORMATS` values. `convertRis` returns `{ output, warnings, recordCount }`; `convertRecords` returns the serialized string. Parser warnings are plain strings; converter-generated warnings (such as `warningUnknownTag`) are `{ key, params }` objects that `src/app.js` resolves through the i18n catalog before rendering.
+`src/converter.js` is also pure and browser-independent. It exposes `convertRis`, `convertRecords`, citation-key and name helpers, the two `OUTPUT_FORMATS` values, and the two `BIBER_DATE_FORMATS` values. `convertRis` returns `{ output, warnings, recordCount }`; `convertRecords` returns the serialized string. The optional `biberDateFormat` accepts `full` (the default) or `year` and affects only the Biber publication `date`. Parser warnings are plain strings; converter-generated warnings (such as `warningUnknownTag`) are `{ key, params }` objects that `src/app.js` resolves through the i18n catalog before rendering.
 
 `src/app.js` is the only module that accesses browser APIs. It loads `config/site.config.js` when present and otherwise falls back to `config/site.config.example.js` with a localized warning. It calls the pure converter, renders status and warnings with `textContent`, and never persists reference text. The small `server.mjs` process has no conversion logic.
 
@@ -122,7 +122,7 @@ Unknown tags (not in either the mapped or skipped set) are retained by the parse
 | `PAT` | `misc` | `patent` |
 | Other values | `misc` | `misc` |
 
-For journal records, `SN` becomes `issn`; for other records it becomes `isbn`. Page ranges use the BibTeX/biblatex `--` convention. Dates accept a four-digit year with optional `/`, `-`, or `.` separated month and day. BibTeX receives the year; biblatex receives the normalized `date` and optional `urldate`.
+For journal records, `SN` becomes `issn`; for other records it becomes `isbn`. Page ranges use the BibTeX/biblatex `--` convention. Dates accept a four-digit year with optional `/`, `-`, or `.` separated month and day. BibTeX receives the year; biblatex receives the normalized `date` and optional `urldate`. Biber publication dates can be emitted as `full` (the default) or `year` through `biberDateFormat`; year-only mode falls back to the original value if no four-digit year can be parsed. The access-date `urldate` always retains its full normalized precision.
 
 ### Names, keys, and escaping
 
@@ -134,9 +134,9 @@ Values are emitted as braced fields. Backslashes, braces, `&`, `%`, `$`, `#`, `_
 
 ## UI and internationalization
 
-The UI contains one input textarea and one output textarea. Radio inputs form the output-format switch. Conversion runs on demand, after input changes, and when the format changes. Copy uses the asynchronous Clipboard API with a local selection fallback; download creates a local `Blob` and object URL.
+The UI contains one input textarea and one output textarea. Radio inputs form the output-format switch and, for Biber output, the publication-date precision switch. Conversion runs on demand, after input changes, and when either switch changes. Copy uses the asynchronous Clipboard API with a local selection fallback; download creates a local `Blob` and object URL.
 
-The theme is represented by `data-theme` on the root element. CSS variables provide light and dark palettes, while a media query supplies the initial system preference. The language selector uses local catalogs and `src/i18n.js`; all visible strings have a translation key. Preference storage is limited to language, theme, and format.
+The theme is represented by `data-theme` on the root element. CSS variables provide light and dark palettes, while a media query supplies the initial system preference. The language selector uses local catalogs and `src/i18n.js`; all visible strings have a translation key. Preference storage is limited to language, theme, and format. Biber date precision is session-only and starts from `defaultBiberDateFormat` in the site configuration, falling back to `full` when that setting is absent or invalid.
 
 Privacy policy and legal notice are local configurable text in `config/site.config.js`, rendered in a native dialog. Empty legal text hides the legal-notice button. No remote legal documents are fetched.
 
