@@ -2,6 +2,7 @@ export const siteConfig = {
   defaultLanguage: 'en',
   languages: ['en', 'de'],
   defaultFormat: 'bibtex',
+  defaultBiberDateFormat: 'full',
   defaultTheme: 'system',
   sourceUrl: 'https://github.com/Top-Ranger/risbiber',
   privacyPolicy: {

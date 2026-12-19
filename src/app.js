@@ -1,4 +1,4 @@
-import { convertRis, OUTPUT_FORMATS } from './converter.js';
+import { BIBER_DATE_FORMATS, convertRis, OUTPUT_FORMATS } from './converter.js';
 import { messages, translate } from './i18n.js';
 
 let siteConfig;
@@ -36,6 +36,8 @@ const elements = {
   dialogContent: byId('info-content'),
   dialogClose: byId('dialog-close'),
   formats: [...document.querySelectorAll('input[name="format"]')],
+  biberDateOptions: byId('biber-date-options'),
+  biberDateFormats: [...document.querySelectorAll('input[name="biber-date-format"]')],
 };
 
 const storage = {
@@ -58,6 +60,7 @@ const storage = {
 
 const supportedLanguages = siteConfig.languages.filter((code) => messages[code]);
 const validFormats = Object.values(OUTPUT_FORMATS);
+const validBiberDateFormats = Object.values(BIBER_DATE_FORMATS);
 const example = `TY  - JOUR
 AU  - Doe, Jane
 AU  - Smith, John
@@ -98,6 +101,12 @@ function initialFormat() {
   return validFormats.includes(siteConfig.defaultFormat) ? siteConfig.defaultFormat : OUTPUT_FORMATS.BIBTEX;
 }
 
+function initialBiberDateFormat() {
+  return validBiberDateFormats.includes(siteConfig.defaultBiberDateFormat)
+    ? siteConfig.defaultBiberDateFormat
+    : BIBER_DATE_FORMATS.FULL;
+}
+
 function initialTheme() {
   const saved = storage.get('theme');
   if (saved === 'light' || saved === 'dark') {
@@ -111,6 +120,7 @@ function initialTheme() {
 
 let language = initialLanguage();
 let format = initialFormat();
+let biberDateFormat = initialBiberDateFormat();
 let theme = initialTheme();
 let conversionTimer;
 
@@ -119,8 +129,9 @@ function setStatus(message, isError = false) {
   elements.status.classList.toggle('error', isError);
 }
 
-function updateOutputLabel() {
+function updateFormatUI() {
   elements.outputLabel.textContent = translate(language, format === OUTPUT_FORMATS.BIBER ? 'outputLabelBiber' : 'outputLabel');
+  elements.biberDateOptions.hidden = format !== OUTPUT_FORMATS.BIBER;
 }
 
 function applyTheme() {
@@ -153,7 +164,7 @@ function applyLanguage() {
   elements.input.placeholder = translate(language, 'inputPlaceholder');
   elements.output.placeholder = translate(language, 'outputPlaceholder');
   elements.language.value = language;
-  updateOutputLabel();
+  updateFormatUI();
   applyTheme();
   renderInfoButtons();
 }
@@ -185,7 +196,7 @@ function convert() {
   }
 
   try {
-    const result = convertRis(elements.input.value, { format });
+    const result = convertRis(elements.input.value, { format, biberDateFormat });
     elements.output.value = result.output;
     renderWarnings(result.warnings);
     setStatus(translate(language, 'statusConverted', { count: result.recordCount }));
@@ -268,7 +279,18 @@ elements.formats.forEach((input) => {
     }
     format = input.value;
     storage.set('format', format);
-    updateOutputLabel();
+    updateFormatUI();
+    convert();
+  });
+});
+
+elements.biberDateFormats.forEach((input) => {
+  input.checked = input.value === biberDateFormat;
+  input.addEventListener('change', () => {
+    if (!input.checked) {
+      return;
+    }
+    biberDateFormat = input.value;
     convert();
   });
 });
