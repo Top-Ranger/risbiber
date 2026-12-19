@@ -11,6 +11,6 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "check": "node --check server.mjs && node --check src/ris-parser.js && node --check src/converter.js && node --check src/i18n.js && node --check src/app.js && node --check config/site.config.js && node --check locales/en.js && node --check locales/de.js"
+    "check": "node --check server.mjs && node --check src/ris-parser.js && node --check src/converter.js && node --check src/i18n.js && node --check src/app.js && node --input-type=module --check < config/site.config.js.example && node --check locales/en.js && node --check locales/de.js"
   }
 }

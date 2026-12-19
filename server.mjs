@@ -9,6 +9,7 @@ const host = '127.0.0.1';
 const port = Number.parseInt(process.env.PORT ?? '3000', 10);
 const mimeTypes = {
   '.css': 'text/css; charset=utf-8',
+  '.example': 'text/javascript; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
