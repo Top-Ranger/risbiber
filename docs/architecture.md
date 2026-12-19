@@ -1,0 +1,128 @@
+# Architecture
+
+## Goals and constraints
+
+Risbiber is a static, browser-only application. The browser owns the complete conversion pipeline; the included Node.js program only serves files over loopback. There is no conversion API, database, telemetry, remote font, CDN, package bundle, or runtime dependency download.
+
+The design favors a small auditable surface: native HTML, CSS, and JavaScript modules; no framework; no build artifact; and no third-party JavaScript. The root `LICENSE` applies to first-party source. The dependency and license procedure is in `licence/README.md`.
+
+## File map
+
+```text
+index.html                 Semantic UI and local module entry point
+styles.css                 Responsive layout and light/dark design tokens
+favicon.svg                Local icon
+src/app.js                 DOM events, preferences, clipboard, download, dialogs
+src/ris-parser.js          RIS tokenizer and record model
+src/converter.js           RIS-to-BibTeX/biblatex mapping and serialization
+src/i18n.js                Catalog selection and message interpolation
+locales/                   English and German UI strings
+config/site.config.js      Operator-configurable site text and defaults
+server.mjs                 Loopback-only static file server
+tests/                     Node built-in unit tests
+docs/                      Architecture and project documentation
+licence/                   Dependency license notices and AGPL copy
+```
+
+## Conversion pipeline
+
+```text
+RIS textarea
+    |
+    v
+parseRis(source) ----> warnings for malformed or incomplete records
+    |
+    v
+record = { type, fields: [{ tag, value }], startLine }
+    |
+    v
+convertRecords(records, { format })
+    |
+    +--> createCitationKey(record, usedKeys)
+    |
+    +--> recordFields(record, format)
+    |
+    v
+BibTeX or biblatex string ----> output textarea / clipboard / local Blob download
+```
+
+`src/ris-parser.js` has no DOM or Node dependencies. It recognizes two-character uppercase RIS tags, preserves repeated fields in input order, supports continuation lines, and returns both records and warnings. `TY` starts a record and `ER` finishes it. A new `TY` or end-of-input closes an unterminated record with a warning. Empty input or input without records raises `RisParseError`.
+
+`src/converter.js` is also pure and browser-independent. It exposes `convertRis`, `convertRecords`, citation-key and name helpers, and the two `OUTPUT_FORMATS` values. `convertRis` returns `{ output, warnings, recordCount }`; `convertRecords` returns the serialized string.
+
+`src/app.js` is the only module that accesses browser APIs. It calls the pure converter, renders status and warnings with `textContent`, and never persists reference text. The small `server.mjs` process has no conversion logic.
+
+## RIS record model and mappings
+
+The parser deliberately retains fields as an ordered list instead of collapsing them into an object. This preserves repeated `AU`, `A2`, `KW`, and `N1` tags and lets the converter choose aliases without losing information.
+
+Primary aliases are:
+
+| Meaning | RIS tags |
+| --- | --- |
+| Record type | `TY` |
+| Authors | `AU`, `A1` |
+| Editors | `A2`, `ED` |
+| Title | `TI`, `T1` |
+| Journal/container | `JF`, `JO`, `T2` |
+| Book title | `T2`, `BT` |
+| Publication date | `PY`, `Y1`, `DA` |
+| Access date | `Y2` |
+| Volume / issue | `VO` / `IS` |
+| Pages | `SP`, `EP` |
+| Publisher / institution | `PB` |
+| Place | `PP`, `CY` |
+| DOI / URL | `DO` / `UR` |
+| ISBN / ISSN | `SN` |
+| Abstract | `AB`, `N2` |
+| Keywords | repeated `KW` |
+| Language | `LA` |
+| Edition / series | `ET` / `T3`, `SE` |
+| Notes | repeated `N1` |
+| Thesis/report type | `M3` |
+
+Unknown tags are retained by the parser but are not emitted as nonstandard bibliography fields. This keeps output predictable across BibTeX styles. File-attachment tags are intentionally not converted into URLs or local-file disclosures.
+
+### Entry types
+
+| RIS `TY` | BibTeX | biblatex/Biber |
+| --- | --- | --- |
+| `JOUR`, `ABST`, `NEWS`, `MGZN` | `article` | `article` |
+| `BOOK` | `book` | `book` |
+| `PAMP` | `booklet` | `book` |
+| `CHAP` | `inbook` | `incollection` |
+| `CONF`, `CPAPER`, `INPR` | `inproceedings` | `inproceedings` |
+| `THES` | `phdthesis` | `thesis` |
+| `RPRT` | `techreport` | `report` |
+| `UNPB` | `unpublished` | `unpublished` |
+| `ELEC`, `WEB`, `ONLINE`, `ICOMM`, `BLOG` | `misc` | `online` |
+| `PAT` | `misc` | `patent` |
+| Other values | `misc` | `misc` |
+
+For journal records, `SN` becomes `issn`; for other records it becomes `isbn`. Page ranges use the BibTeX/biblatex `--` convention. Dates accept a four-digit year with optional `/`, `-`, or `.` separated month and day. BibTeX receives the year; biblatex receives the normalized `date` and optional `urldate`.
+
+### Names, keys, and escaping
+
+Names already containing commas are normalized as `Family, Given`; names without commas are interpreted as `Given ... Family` and rearranged. Multiple people are joined with ` and `. This is a convention-based conversion, so corporate authors or unusually structured names may need review in the output.
+
+Citation keys combine a normalized family name, year (or `nd`), and the first significant title word. Diacritics are folded and punctuation removed. Collisions receive `-2`, `-3`, and so on. Keys are deterministic for the same ordered input.
+
+Values are emitted as braced fields. Backslashes, braces, `&`, `%`, `$`, `#`, `_`, `~`, and `^` are escaped for plain-text RIS input. Existing TeX markup is not executed or interpreted; users should review output containing pre-existing LaTeX commands.
+
+## UI and internationalization
+
+The UI contains one input textarea and one output textarea. Radio inputs form the output-format switch. Conversion runs on demand, after input changes, and when the format changes. Copy uses the asynchronous Clipboard API with a local selection fallback; download creates a local `Blob` and object URL.
+
+The theme is represented by `data-theme` on the root element. CSS variables provide light and dark palettes, while a media query supplies the initial system preference. The language selector uses local catalogs and `src/i18n.js`; all visible strings have a translation key. Preference storage is limited to language, theme, and format.
+
+Privacy policy and legal notice are local configurable text in `config/site.config.js`, rendered in a native dialog. Empty legal text hides the legal-notice button. No remote legal documents are fetched.
+
+## Local server and security boundaries
+
+`server.mjs` uses only Node built-ins and binds explicitly to `127.0.0.1`; it must not be changed to listen on a public interface. It supports `GET` and `HEAD`, resolves paths inside the repository, rejects hidden path components and traversal, and sends a restrictive Content Security Policy with `connect-src 'none'`.
+
+The HTML also declares the CSP so compliant static hosts receive the same baseline. All application assets are relative local URLs. The source-code hyperlink is navigated only when a user chooses it; it is not an application dependency.
+
+## Verification
+
+`npm test` runs parser, converter, citation-key, escaping, type-mapping, and catalog consistency tests with `node:test`. `npm run check` parses every JavaScript entry point with `node --check`. A local smoke test should additionally request `/`, a module, and a missing path from the loopback server and verify the expected status and content type.

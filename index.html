@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="description" content="Convert RIS references to BibTeX or biblatex locally in your browser.">
+    <title>risbiber · RIS to BibTeX</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="risbiber home">ris<span>biber</span></a>
+      <div class="header-controls">
+        <label class="language-label" for="language-select" data-i18n="language">Language</label>
+        <select id="language-select" autocomplete="off"></select>
+        <button id="theme-toggle" class="secondary compact" type="button" aria-pressed="false">
+          <span id="theme-label">Dark mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="intro">
+        <p class="eyebrow">RIS → BIB</p>
+        <h1 data-i18n="heading">RIS to BibTeX</h1>
+        <p class="tagline" data-i18n="tagline">Convert references locally, privately, and without an account.</p>
+      </section>
+
+      <section class="converter" aria-label="RIS converter">
+        <div class="toolbar">
+          <fieldset class="format-switch">
+            <legend data-i18n="formatLabel">Output format</legend>
+            <div class="switch-options">
+              <label>
+                <input type="radio" name="format" value="bibtex" checked>
+                <span data-i18n="bibtex">BibTeX</span>
+              </label>
+              <label>
+                <input type="radio" name="format" value="biber">
+                <span data-i18n="biber">biblatex (Biber)</span>
+              </label>
+            </div>
+          </fieldset>
+          <button id="example-button" class="secondary" type="button" data-i18n="example">Load example</button>
+        </div>
+
+        <div class="editor-grid">
+          <section class="editor-panel">
+            <div class="panel-heading">
+              <label for="ris-input" data-i18n="inputLabel">RIS input</label>
+              <button id="clear-button" class="text-button" type="button" data-i18n="clear">Clear</button>
+            </div>
+            <textarea id="ris-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="TY  - JOUR&#10;AU  - Doe, Jane&#10;TI  - An example reference&#10;PY  - 2025&#10;ER  -"></textarea>
+          </section>
+
+          <section class="editor-panel">
+            <div class="panel-heading output-heading">
+              <label id="output-label" for="bib-output" data-i18n="outputLabel">BibTeX output</label>
+              <div class="button-group">
+                <button id="copy-button" class="text-button" type="button" data-i18n="copy">Copy output</button>
+                <button id="download-button" class="text-button" type="button" data-i18n="download">Download .bib</button>
+              </div>
+            </div>
+            <textarea id="bib-output" readonly spellcheck="false" placeholder="Converted references appear here."></textarea>
+          </section>
+        </div>
+
+        <div class="actions">
+          <button id="convert-button" class="primary" type="button" data-i18n="convert">Convert</button>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+        </div>
+
+        <section id="warnings" class="warnings" hidden>
+          <h2 data-i18n="warnings">Warnings</h2>
+          <ul id="warnings-list"></ul>
+        </section>
+      </section>
+
+      <p class="local-notice" data-i18n="localNotice">No uploads. No analytics. Conversion stays on this device.</p>
+    </main>
+
+    <footer class="site-footer">
+      <button id="privacy-button" class="text-button" type="button" data-i18n="privacy" hidden>Privacy policy</button>
+      <button id="legal-button" class="text-button" type="button" data-i18n="legal" hidden>Legal notice</button>
+      <a id="source-link" href="https://github.com/Top-Ranger/risbiber" target="_blank" rel="noopener noreferrer" data-i18n="source">Source code</a>
+    </footer>
+
+    <dialog id="info-dialog" aria-labelledby="info-title">
+      <div class="dialog-heading">
+        <h2 id="info-title"></h2>
+        <button id="dialog-close" class="text-button" type="button" data-i18n="close">Close</button>
+      </div>
+      <div id="info-content" class="info-content"></div>
+    </dialog>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
