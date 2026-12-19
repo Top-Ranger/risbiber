@@ -30,5 +30,6 @@ export default {
   copyError: 'Copy failed. Select the output and copy it manually.',
   downloaded: 'Download started.',
   warnings: 'Warnings',
+  configWarning: 'No site configuration was found at config/site.config.js. Using the example configuration; copy config/site.config.js.example to config/site.config.js to customize the site.',
   exampleName: 'Example',
 };

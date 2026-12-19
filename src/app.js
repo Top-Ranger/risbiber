@@ -1,6 +1,15 @@
-import { siteConfig } from '../config/site.config.js';
+import { siteConfig as exampleSiteConfig } from '../config/site.config.js.example';
 import { convertRis, OUTPUT_FORMATS } from './converter.js';
 import { messages, translate } from './i18n.js';
+
+let siteConfig = exampleSiteConfig;
+let configMissing = false;
+try {
+  const configModule = await import('../config/site.config.js');
+  siteConfig = configModule.siteConfig;
+} catch {
+  configMissing = true;
+}
 
 const byId = (id) => document.getElementById(id);
 const elements = {
@@ -149,9 +158,10 @@ function applyLanguage() {
 }
 
 function renderWarnings(warnings) {
+  const visibleWarnings = configMissing ? [translate(language, 'configWarning'), ...warnings] : warnings;
   elements.warningsList.replaceChildren();
-  elements.warnings.hidden = warnings.length === 0;
-  warnings.forEach((warning) => {
+  elements.warnings.hidden = visibleWarnings.length === 0;
+  visibleWarnings.forEach((warning) => {
     const item = document.createElement('li');
     item.textContent = warning;
     elements.warningsList.append(item);

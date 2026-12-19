@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { siteConfig } from '../config/site.config.js';
+import { readFile } from 'node:fs/promises';
 import { messages, translate } from '../src/i18n.js';
+
+const configSource = await readFile(new URL('../config/site.config.js.example', import.meta.url), 'utf8');
+const { siteConfig } = await import(`data:text/javascript,${encodeURIComponent(configSource)}`);
 
 test('all configured languages have the same message keys', () => {
   const englishKeys = Object.keys(messages.en).sort();

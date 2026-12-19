@@ -61,7 +61,13 @@ Common fields include authors, editors, title, container title, volume, issue, p
 
 ## Configuration
 
-Edit [`config/site.config.js`](config/site.config.js) to configure the site without changing the converter:
+Copy [`config/site.config.js.example`](config/site.config.js.example) to create your local, gitignored site configuration:
+
+```sh
+cp config/site.config.js.example config/site.config.js
+```
+
+Edit `config/site.config.js` to configure the site without changing the converter. If the file is missing, the application uses the example configuration and displays a warning.
 
 - `defaultLanguage` and `languages`: available UI languages. Add a catalog in `locales/` and register it in `src/i18n.js` when adding a language.
 - `defaultFormat`: `bibtex` or `biber`.
