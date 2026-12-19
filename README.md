@@ -61,10 +61,10 @@ Common fields include authors, editors, title, container title, volume, issue, p
 
 ## Configuration
 
-Copy [`config/site.config.js.example`](config/site.config.js.example) to create your local, gitignored site configuration:
+Copy [`config/site.config.example.js`](config/site.config.example.js) to create your local, gitignored site configuration:
 
 ```sh
-cp config/site.config.js.example config/site.config.js
+cp config/site.config.example.js config/site.config.js
 ```
 
 Edit `config/site.config.js` to configure the site without changing the converter. If the file is missing, the application uses the example configuration and displays a warning.

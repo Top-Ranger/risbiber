@@ -30,6 +30,6 @@ export default {
   copyError: 'Kopieren fehlgeschlagen. Markieren Sie die Ausgabe und kopieren Sie sie manuell.',
   downloaded: 'Download gestartet.',
   warnings: 'Hinweise',
-  configWarning: 'Unter config/site.config.js wurde keine Website-Konfiguration gefunden. Die Beispielkonfiguration wird verwendet; kopieren Sie config/site.config.js.example nach config/site.config.js, um die Website anzupassen.',
+  configWarning: 'Unter config/site.config.js wurde keine Website-Konfiguration gefunden. Die Beispielkonfiguration wird verwendet; kopieren Sie config/site.config.example.js nach config/site.config.js, um die Website anzupassen.',
   exampleName: 'Beispiel',
 };
