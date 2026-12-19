@@ -159,7 +159,13 @@ function applyLanguage() {
 }
 
 function renderWarnings(warnings) {
-  const visibleWarnings = configMissing ? [translate(language, 'configWarning'), ...warnings] : warnings;
+  const resolved = warnings.map((warning) => {
+    if (typeof warning === 'string') {
+      return warning;
+    }
+    return translate(language, warning.key, warning.params);
+  });
+  const visibleWarnings = configMissing ? [translate(language, 'configWarning'), ...resolved] : resolved;
   elements.warningsList.replaceChildren();
   elements.warnings.hidden = visibleWarnings.length === 0;
   visibleWarnings.forEach((warning) => {

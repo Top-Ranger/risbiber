@@ -50,6 +50,19 @@ const THESIS_TYPES = new Set(['THES']);
 const REPORT_TYPES = new Set(['RPRT']);
 const ONLINE_TYPES = new Set(['ELEC', 'WEB', 'ONLINE', 'ICOMM', 'BLOG']);
 
+const KNOWN_TAGS = new Set([
+  'TY', 'ER',
+  'AU', 'A1', 'A2', 'ED',
+  'TI', 'T1', 'T2', 'T3', 'BT',
+  'JF', 'JO',
+  'PY', 'Y1', 'Y2', 'DA',
+  'VO', 'IS', 'SP', 'EP',
+  'ET', 'SE',
+  'PB', 'PP', 'CY',
+  'DO', 'UR', 'SN',
+  'AB', 'N2', 'KW', 'LA', 'N1', 'M3',
+]);
+
 function clean(value) {
   return value.replace(/\s+/g, ' ').trim();
 }
@@ -230,8 +243,28 @@ export function convertRecords(records, options = {}) {
   return entries.length > 0 ? `${entries.join('\n\n')}\n` : '';
 }
 
+function findUnknownTagWarnings(records) {
+  const warnings = [];
+  records.forEach((record, recordIndex) => {
+    const unknownTags = new Set();
+    record.fields.forEach((field) => {
+      if (!KNOWN_TAGS.has(field.tag)) {
+        unknownTags.add(field.tag);
+      }
+    });
+    unknownTags.forEach((tag) => {
+      warnings.push({
+        key: 'warningUnknownTag',
+        params: { tag, record: recordIndex + 1 },
+      });
+    });
+  });
+  return warnings;
+}
+
 export function convertRis(source, options = {}) {
   const { records, warnings } = parseRis(source);
   const output = convertRecords(records, options);
-  return { output, warnings, recordCount: records.length };
+  const unknownTagWarnings = findUnknownTagWarnings(records);
+  return { output, warnings: [...warnings, ...unknownTagWarnings], recordCount: records.length };
 }
