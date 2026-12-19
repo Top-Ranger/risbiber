@@ -50,9 +50,9 @@ const THESIS_TYPES = new Set(['THES']);
 const REPORT_TYPES = new Set(['RPRT']);
 const ONLINE_TYPES = new Set(['ELEC', 'WEB', 'ONLINE', 'ICOMM', 'BLOG']);
 
-const KNOWN_TAGS = new Set([
+const MAPPED_TAGS = new Set([
   'TY', 'ER',
-  'AU', 'A1', 'A2', 'A3', 'A4', 'ED', 'TA',
+  'AU', 'A1', 'A2', 'ED',
   'TI', 'T1', 'T2', 'T3', 'BT', 'ST', 'TT', 'CT',
   'JF', 'JO', 'J1', 'J2', 'JA',
   'PY', 'Y1', 'Y2', 'DA',
@@ -61,9 +61,14 @@ const KNOWN_TAGS = new Set([
   'PB', 'PP', 'CY',
   'DO', 'UR', 'SN',
   'AB', 'N2', 'KW', 'LA', 'N1', 'M3',
+  'DB', 'DP', 'OP', 'RN', 'RP',
+]);
+
+const SKIPPED_TAGS = new Set([
+  'A3', 'A4', 'TA',
   'AN', 'CN', 'ID', 'LB', 'AD', 'AV',
-  'B1', 'B2', 'CA', 'CP', 'DB', 'DP',
-  'M1', 'M2', 'OP', 'RI', 'RN', 'RP',
+  'B1', 'B2', 'CA', 'CP',
+  'M1', 'M2', 'RI',
   'L1', 'L2', 'L3', 'L4', 'LK',
   'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8',
   'U1', 'U2', 'U3', 'U4', 'U5',
@@ -270,14 +275,23 @@ export function convertRecords(records, options = {}) {
   return entries.length > 0 ? `${entries.join('\n\n')}\n` : '';
 }
 
-function findUnknownTagWarnings(records) {
+function findTagWarnings(records) {
   const warnings = [];
   records.forEach((record, recordIndex) => {
+    const skippedTags = new Set();
     const unknownTags = new Set();
     record.fields.forEach((field) => {
-      if (!KNOWN_TAGS.has(field.tag)) {
+      if (SKIPPED_TAGS.has(field.tag)) {
+        skippedTags.add(field.tag);
+      } else if (!MAPPED_TAGS.has(field.tag)) {
         unknownTags.add(field.tag);
       }
+    });
+    skippedTags.forEach((tag) => {
+      warnings.push({
+        key: 'infoSkippedTag',
+        params: { tag, record: recordIndex + 1 },
+      });
     });
     unknownTags.forEach((tag) => {
       warnings.push({
@@ -292,6 +306,6 @@ function findUnknownTagWarnings(records) {
 export function convertRis(source, options = {}) {
   const { records, warnings } = parseRis(source);
   const output = convertRecords(records, options);
-  const unknownTagWarnings = findUnknownTagWarnings(records);
-  return { output, warnings: [...warnings, ...unknownTagWarnings], recordCount: records.length };
+  const tagWarnings = findTagWarnings(records);
+  return { output, warnings: [...warnings, ...tagWarnings], recordCount: records.length };
 }

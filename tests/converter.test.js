@@ -201,15 +201,12 @@ ER  -`;
   assert.deepEqual(unknownWarnings[1].params, { tag: 'YY', record: 2 });
 });
 
-test('does not warn for any known tags', () => {
+test('does not warn for any mapped tags', () => {
   const input = `TY  - JOUR
 AU  - Doe, Jane
 A1  - Smith, John
 A2  - Editor, Ed
-A3  - Tertiary, Author
-A4  - Subsidiary, Author
 ED  - Editor Two
-TA  - Translated, Author
 TI  - Title
 T1  - Title alt
 T2  - Container
@@ -247,6 +244,24 @@ KW  - keyword
 LA  - en
 N1  - Note
 M3  - Type
+DB  - PubMed
+DP  - NLM
+OP  - Original pub
+RN  - Research note
+RP  - Reprint
+ER  -`;
+  const result = convertRis(input);
+
+  const tagWarnings = result.warnings.filter((w) => typeof w === 'object');
+  assert.equal(tagWarnings.length, 0);
+});
+
+test('emits infoSkippedTag for deliberately skipped tags', () => {
+  const input = `TY  - JOUR
+TI  - Title
+A3  - Tertiary, Author
+A4  - Subsidiary, Author
+TA  - Translated, Author
 AN  - 12345
 CN  - QC301
 ID  - ref-001
@@ -257,14 +272,9 @@ B1  - 1
 B2  - 2
 CA  - Caption
 CP  - Content
-DB  - PubMed
-DP  - NLM
 M1  - 1
 M2  - 2
-OP  - Original pub
 RI  - Reviewed item
-RN  - Research note
-RP  - Reprint
 L1  - file.pdf
 L2  - file2.pdf
 L3  - related
@@ -286,8 +296,36 @@ U5  - user5
 ER  -`;
   const result = convertRis(input);
 
+  const skippedWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'infoSkippedTag');
   const unknownWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'warningUnknownTag');
+
   assert.equal(unknownWarnings.length, 0);
+  assert.equal(skippedWarnings.length, 34);
+
+  const skippedTags = skippedWarnings.map((w) => w.params.tag).sort();
+  assert.deepEqual(skippedTags, [
+    'A3', 'A4', 'AD', 'AN', 'AV', 'B1', 'B2', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8',
+    'CA', 'CN', 'CP', 'ID', 'L1', 'L2', 'L3', 'L4', 'LB', 'LK', 'M1', 'M2', 'RI', 'TA',
+    'U1', 'U2', 'U3', 'U4', 'U5',
+  ].sort());
+
+  for (const w of skippedWarnings) {
+    assert.equal(w.params.record, 1);
+  }
+});
+
+test('deduplicates repeated skipped tags within a record', () => {
+  const input = `TY  - BOOK
+TI  - Title
+U1  - First
+U1  - Second
+C1  - Another
+ER  -`;
+  const result = convertRis(input);
+
+  const skippedWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'infoSkippedTag');
+  assert.equal(skippedWarnings.length, 2);
+  assert.deepEqual(skippedWarnings.map((w) => w.params.tag).sort(), ['C1', 'U1']);
 });
 
 test('strips DOI URL prefixes from DO tag', () => {

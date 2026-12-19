@@ -90,7 +90,7 @@ DOI values have `https://doi.org/`, `https://dx.doi.org/`, `http://doi.org/`, an
 
 ### Deliberately unmapped tags
 
-The following well-known RIS tags are recognized (no `warningUnknownTag` is emitted) but intentionally not mapped to BibTeX/biblatex fields:
+The following well-known RIS tags are recognized but intentionally not mapped to BibTeX/biblatex fields. For each distinct skipped tag, the converter emits an `infoSkippedTag` info message (distinct from the `warningUnknownTag` warning sent for truly unknown tags):
 
 | Tags | Reason |
 | --- | --- |
@@ -104,7 +104,7 @@ The following well-known RIS tags are recognized (no `warningUnknownTag` is emit
 | `L1`–`L4`, `LK` | File attachments and links are intentionally not converted into URLs or local-file disclosures (privacy/security) |
 | `C1`–`C8`, `U1`–`U5` | Custom and user-definable fields have no predictable semantics |
 
-Unknown tags are retained by the parser but are not emitted as nonstandard bibliography fields. This keeps output predictable across BibTeX styles. When a record contains tags outside the known mapping set, the converter returns a localized `warningUnknownTag` warning for each distinct unknown tag, identified by record index and tag name. These warnings are rendered inline below the editors alongside parser warnings, never as modal popups.
+Unknown tags (not in either the mapped or skipped set) are retained by the parser but are not emitted as nonstandard bibliography fields. This keeps output predictable across BibTeX styles. The converter returns a localized `warningUnknownTag` warning for each distinct unknown tag and an `infoSkippedTag` info message for each distinct deliberately skipped tag, both identified by record index and tag name. These messages are rendered inline below the editors alongside parser warnings, never as modal popups.
 
 ### Entry types
 
