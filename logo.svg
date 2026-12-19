@@ -1,14 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Rizz beaver</title>
+  <desc id="description">A confident beaver in sunglasses above the word rizz</desc>
   <defs>
-    <linearGradient id="background" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#7c6cf2"/>
-      <stop offset="1" stop-color="#4938b8"/>
+    <linearGradient id="background" x1="18" y1="10" x2="110" y2="122" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B7CFF"/>
+      <stop offset="1" stop-color="#4938B8"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="42" y1="24" x2="83" y2="91" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C98B5F"/>
+      <stop offset="1" stop-color="#9B5F3D"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#background)"/>
-  <path d="M11 12h10l5 5v35H11V12Z" fill="#fff"/>
-  <path d="M21 12v5h5" fill="#dcd7ff"/>
-  <path d="M15 25h7M15 31h7M15 37h5" fill="none" stroke="#5b4bd8" stroke-width="2" stroke-linecap="round"/>
-  <path d="M27 32h9m-4-4 4 4-4 4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M46 19h-1c-2 0-3 1-3 3v6c0 2-1 3-3 3 2 0 3 1 3 3v6c0 2 1 3 3 3h1M50 19h1c2 0 3 1 3 3v6c0 2 1 3 3 3-2 0-3 1-3 3v6c0 2-1 3-3 3h-1" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#background)"/>
+  <path d="M91 67c14-9 28-2 26 12-2 14-16 20-31 11V67Z" fill="#704633"/>
+  <path d="m99 70 12 15m-3-19 8 10M94 82l13 10" fill="none" stroke="#A96F4B" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="38" cy="35" r="13" fill="#704633"/>
+  <circle cx="90" cy="35" r="13" fill="#704633"/>
+  <circle cx="38" cy="35" r="7" fill="#D99A73"/>
+  <circle cx="90" cy="35" r="7" fill="#D99A73"/>
+  <path d="M64 17c-21 0-34 13-35 33v7c0 21 14 35 35 35s35-14 35-35v-7c-1-20-14-33-35-33Z" fill="url(#fur)"/>
+  <path d="M53 21c2-8 7-10 11-3 5-9 11-6 10 3" fill="#704633" stroke="#704633" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29 49l8 2m54 0 8-2" fill="none" stroke="#171321" stroke-width="4" stroke-linecap="round"/>
+  <path d="M35 44h25l-2 14c-1 4-4 6-9 6h-6c-5 0-8-2-9-6l1-14Zm33 0h25l1 14c-1 4-4 6-9 6h-6c-5 0-8-2-9-6l1-14Z" fill="#171321"/>
+  <path d="M59 48c3-3 7-3 10 0" fill="none" stroke="#171321" stroke-width="4" stroke-linecap="round"/>
+  <path d="M40 50h10m23 0h10" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <ellipse cx="50" cy="73" rx="16" ry="13" fill="#F2D3AE"/>
+  <ellipse cx="78" cy="73" rx="16" ry="13" fill="#F2D3AE"/>
+  <path d="M57 65c3-5 11-5 14 0 0 4-3 7-7 7s-7-3-7-7Z" fill="#4B3028"/>
+  <path d="M52 75c5 5 10 5 12 1 4 6 10 5 15-2" fill="none" stroke="#4B3028" stroke-width="3" stroke-linecap="round"/>
+  <path d="M57 79h8v10c0 2-1 3-3 3h-2c-2 0-3-1-3-3V79Zm8 0h8v10c0 2-1 3-3 3h-2c-2 0-3-1-3-3V79Z" fill="#FFC46B" stroke="#D88B3D" stroke-width="1"/>
+  <path d="M108 19v14m-7-7h14" fill="none" stroke="#F8D57E" stroke-width="3" stroke-linecap="round"/>
+  <rect x="24" y="99" width="80" height="23" rx="11.5" fill="#2E217D" opacity=".35"/>
+  <rect x="24" y="96" width="80" height="24" rx="12" fill="#FFF"/>
+  <g fill="none" stroke="#4938B8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37 114v-14m0 6c0-5 4-7 9-5"/>
+    <path d="M54 103v11"/>
+    <path d="m62 100 13 0-13 14h13m6-14 13 0-13 14h13"/>
+  </g>
+  <circle cx="54" cy="99" r="2" fill="#4938B8"/>
 </svg>
