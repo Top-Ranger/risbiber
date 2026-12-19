@@ -7,12 +7,15 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="description" content="Convert RIS references to BibTeX or biblatex locally in your browser.">
     <title>risbiber · RIS to BibTeX</title>
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="./logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="./" aria-label="risbiber home">ris<span>biber</span></a>
+      <a class="brand" href="./" aria-label="risbiber home">
+        <img class="brand-logo" src="./logo.svg" alt="" width="44" height="44">
+        <span class="brand-name">ris<span>biber</span></span>
+      </a>
       <div class="header-controls">
         <label class="language-label" for="language-select" data-i18n="language">Language</label>
         <select id="language-select" autocomplete="off"></select>
