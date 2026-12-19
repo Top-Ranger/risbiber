@@ -11,7 +11,7 @@ The design favors a small auditable surface: native HTML, CSS, and JavaScript mo
 ```text
 index.html                 Semantic UI and local module entry point
 styles.css                 Responsive layout and light/dark design tokens
-favicon.svg                Local icon
+logo.svg                   Local logo and favicon
 src/app.js                 DOM events, preferences, clipboard, download, dialogs
 src/ris-parser.js          RIS tokenizer and record model
 src/converter.js           RIS-to-BibTeX/biblatex mapping and serialization

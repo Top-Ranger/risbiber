@@ -1,4 +1,7 @@
-# risbiber
+<div align="center">
+  <img src="logo.svg" alt="Risbiber logo" width="128" height="128">
+  <h1>risbiber</h1>
+</div>
 
 Risbiber is a client-only RIS reference converter. Paste RIS records into the browser and receive BibTeX or biblatex syntax suitable for Biber. Conversion happens in memory on the device; there is no application backend, account, analytics, or upload.
 

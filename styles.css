@@ -114,6 +114,9 @@ input:focus-visible + span {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
   color: var(--text);
   font-size: 1.45rem;
   font-weight: 800;
@@ -121,7 +124,13 @@ input:focus-visible + span {
   text-decoration: none;
 }
 
-.brand span {
+.brand-logo {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+}
+
+.brand-name span {
   color: var(--accent);
 }
 
