@@ -68,10 +68,10 @@ Primary aliases are:
 | Editors | `A2`, `ED` |
 | Title | `TI`, `T1` |
 | Journal/container | `JF`, `JO`, `T2` |
-| Book title | `T2`, `BT` |
+| Book title | `T2`, `BT`, `CT` |
 | Publication date | `PY`, `Y1`, `DA` |
 | Access date | `Y2` |
-| Volume / issue | `VO` / `IS` |
+| Volume / issue | `VO`, `VL` / `IS` |
 | Pages | `SP`, `EP` |
 | Publisher / institution | `PB` |
 | Place | `PP`, `CY` |
@@ -81,10 +81,30 @@ Primary aliases are:
 | Keywords | repeated `KW` |
 | Language | `LA` |
 | Edition / series | `ET` / `T3`, `SE` |
-| Notes | repeated `N1` |
+| Notes | repeated `N1`, `DB`, `DP`, `OP`, `RN`, `RP` |
 | Thesis/report type | `M3` |
 
-Unknown tags are retained by the parser but are not emitted as nonstandard bibliography fields. This keeps output predictable across BibTeX styles. File-attachment tags are intentionally not converted into URLs or local-file disclosures. When a record contains tags outside the known mapping set, the converter returns a localized `warningUnknownTag` warning for each distinct unknown tag, identified by record index and tag name. These warnings are rendered inline below the editors alongside parser warnings, never as modal popups.
+Biblatex-only fields (Biber output): `ST` → `shorttitle`, `TT` → `translatedtitle`, `J1`/`J2`/`JA` → `shortjournal`, `NP` → `pagetotal`.
+
+DOI values have `https://doi.org/`, `https://dx.doi.org/`, `http://doi.org/`, and `http://dx.doi.org/` prefixes stripped (case-insensitive) before output.
+
+### Deliberately unmapped tags
+
+The following well-known RIS tags are recognized but intentionally not mapped to BibTeX/biblatex fields. For each distinct skipped tag, the converter emits an `infoSkippedTag` info message (distinct from the `warningUnknownTag` warning sent for truly unknown tags):
+
+| Tags | Reason |
+| --- | --- |
+| `A3`, `A4`, `TA` | No standard BibTeX/biblatex field for tertiary, subsidiary, or translated authors |
+| `AN`, `CN`, `ID`, `LB` | Internal identifiers (accession number, call number, reference ID, label) with no bibligraphy field equivalent; citation keys are generated independently |
+| `AD`, `AV` | Author address and archive location lack a clean BibTeX mapping |
+| `B1`, `B2` | Base volume/issue are rare and ambiguous |
+| `CA`, `CP` | Caption and content fields have no standard equivalent |
+| `M1`, `M2` | Miscellaneous number fields are too ambiguous to map reliably |
+| `RI` | Reviewed item has no standard BibTeX field |
+| `L1`–`L4`, `LK` | File attachments and links are intentionally not converted into URLs or local-file disclosures (privacy/security) |
+| `C1`–`C8`, `U1`–`U5` | Custom and user-definable fields have no predictable semantics |
+
+Unknown tags (not in either the mapped or skipped set) are retained by the parser but are not emitted as nonstandard bibliography fields. This keeps output predictable across BibTeX styles. The converter returns a localized `warningUnknownTag` warning for each distinct unknown tag and an `infoSkippedTag` info message for each distinct deliberately skipped tag, both identified by record index and tag name. These messages are rendered inline below the editors alongside parser warnings, never as modal popups.
 
 ### Entry types
 
