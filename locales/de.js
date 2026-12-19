@@ -31,5 +31,6 @@ export default {
   downloaded: 'Download gestartet.',
   warnings: 'Hinweise',
   configWarning: 'Unter config/site.config.js wurde keine Website-Konfiguration gefunden. Die Beispielkonfiguration wird verwendet; kopieren Sie config/site.config.example.js nach config/site.config.js, um die Website anzupassen.',
+  warningUnknownTag: 'Nachweis {record}: Unbekanntes Tag "{tag}" wurde ignoriert.',
   exampleName: 'Beispiel',
 };

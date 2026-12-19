@@ -43,13 +43,15 @@ convertRecords(records, { format })
     |
     +--> recordFields(record, format)
     |
+    +--> findUnknownTagWarnings(records) ----> warnings for unmapped tags
+    |
     v
 BibTeX or biblatex string ----> output textarea / clipboard / local Blob download
 ```
 
 `src/ris-parser.js` has no DOM or Node dependencies. It recognizes two-character uppercase RIS tags, preserves repeated fields in input order, supports continuation lines, and returns both records and warnings. `TY` starts a record and `ER` finishes it. A new `TY` or end-of-input closes an unterminated record with a warning. Empty input or input without records raises `RisParseError`.
 
-`src/converter.js` is also pure and browser-independent. It exposes `convertRis`, `convertRecords`, citation-key and name helpers, and the two `OUTPUT_FORMATS` values. `convertRis` returns `{ output, warnings, recordCount }`; `convertRecords` returns the serialized string.
+`src/converter.js` is also pure and browser-independent. It exposes `convertRis`, `convertRecords`, citation-key and name helpers, and the two `OUTPUT_FORMATS` values. `convertRis` returns `{ output, warnings, recordCount }`; `convertRecords` returns the serialized string. Parser warnings are plain strings; converter-generated warnings (such as `warningUnknownTag`) are `{ key, params }` objects that `src/app.js` resolves through the i18n catalog before rendering.
 
 `src/app.js` is the only module that accesses browser APIs. It loads `config/site.config.js` when present and otherwise falls back to `config/site.config.example.js` with a localized warning. It calls the pure converter, renders status and warnings with `textContent`, and never persists reference text. The small `server.mjs` process has no conversion logic.
 
@@ -82,7 +84,7 @@ Primary aliases are:
 | Notes | repeated `N1` |
 | Thesis/report type | `M3` |
 
-Unknown tags are retained by the parser but are not emitted as nonstandard bibliography fields. This keeps output predictable across BibTeX styles. File-attachment tags are intentionally not converted into URLs or local-file disclosures.
+Unknown tags are retained by the parser but are not emitted as nonstandard bibliography fields. This keeps output predictable across BibTeX styles. File-attachment tags are intentionally not converted into URLs or local-file disclosures. When a record contains tags outside the known mapping set, the converter returns a localized `warningUnknownTag` warning for each distinct unknown tag, identified by record index and tag name. These warnings are rendered inline below the editors alongside parser warnings, never as modal popups.
 
 ### Entry types
 
