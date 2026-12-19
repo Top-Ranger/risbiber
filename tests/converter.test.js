@@ -38,7 +38,7 @@ test('converts a journal record to traditional BibTeX', () => {
 
   assert.equal(result.recordCount, 1);
   assert.deepEqual(result.warnings, []);
-  assert.match(result.output, /^@article\{doe2024research,/);
+  assert.match(result.output, /^@article\{Doe2024,/);
   assert.match(result.output, /author = \{Doe, Jane and Smith, John\}/);
   assert.match(result.output, /title = \{Research \\& development\\_2025\}/);
   assert.match(result.output, /journal = \{Journal of Tests\}/);
@@ -117,14 +117,14 @@ ER  -`;
   const first = createCitationKey(records[0], used);
   const second = createCitationKey(records[1], used);
 
-  assert.equal(first, 'durkheim2024study');
-  assert.equal(second, 'durkheim2024study-2');
-  assert.match(convertRecords(records), /durkheim2024study/);
+  assert.equal(first, 'Durkheim2024');
+  assert.equal(second, 'Durkheim2024-2');
+  assert.match(convertRecords(records), /Durkheim2024/);
 });
 
-test('ignores punctuation and stop words when choosing a title key word', () => {
-  const { records } = parseRis('TY  - JOUR\nAU  - Doe, Jane\nTI  - A & B_test\nPY  - 2024\nER  -');
-  assert.equal(createCitationKey(records[0]), 'doe2024btest');
+test('uses only the first author family name and year in citation keys', () => {
+  const { records } = parseRis('TY  - JOUR\nAU  - Jane Doe\nAU  - John Smith\nTI  - A & B_test\nPY  - 2024\nER  -');
+  assert.equal(createCitationKey(records[0]), 'Doe2024');
 });
 
 test('formats personal names and escapes BibTeX special characters', () => {
