@@ -1,0 +1,508 @@
+:root {
+  color-scheme: light;
+  --background: #f5f7fb;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --text: #172033;
+  --muted: #5b6474;
+  --border: #d9e0eb;
+  --accent: #5b4bd8;
+  --accent-hover: #4638b8;
+  --accent-contrast: #ffffff;
+  --focus: #8b7cf6;
+  --error: #a42b3b;
+  --warning-bg: #fff7df;
+  --warning-border: #e5c76a;
+  --shadow: 0 18px 50px rgb(33 43 54 / 8%);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #11151d;
+  --surface: #1a202b;
+  --surface-raised: #232b38;
+  --text: #edf1f7;
+  --muted: #aab4c4;
+  --border: #354052;
+  --accent: #a99cff;
+  --accent-hover: #c0b7ff;
+  --accent-contrast: #171321;
+  --focus: #c0b7ff;
+  --error: #ff9aa8;
+  --warning-bg: #352f1d;
+  --warning-border: #8c7537;
+  --shadow: 0 18px 50px rgb(0 0 0 / 24%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #11151d;
+    --surface: #1a202b;
+    --surface-raised: #232b38;
+    --text: #edf1f7;
+    --muted: #aab4c4;
+    --border: #354052;
+    --accent: #a99cff;
+    --accent-hover: #c0b7ff;
+    --accent-contrast: #171321;
+    --focus: #c0b7ff;
+    --error: #ff9aa8;
+    --warning-bg: #352f1d;
+    --warning-border: #8c7537;
+    --shadow: 0 18px 50px rgb(0 0 0 / 24%);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-width: 20rem;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+}
+
+button,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.site-header,
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(76rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.site-header {
+  min-height: 5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  color: var(--text);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.header-controls,
+.button-group,
+.actions,
+.switch-options {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.language-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+select {
+  max-width: 9rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.app-shell {
+  width: min(76rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: 3.5rem 2rem;
+}
+
+.intro {
+  max-width: 44rem;
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.65rem;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+
+.tagline,
+.local-notice {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.tagline {
+  margin-bottom: 0;
+  font-size: 1.05rem;
+}
+
+.converter {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.toolbar,
+.panel-heading,
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.toolbar {
+  margin-bottom: 1.25rem;
+}
+
+.format-switch {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.format-switch legend {
+  margin-bottom: 0.45rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.switch-options {
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--background);
+}
+
+.switch-options label {
+  position: relative;
+}
+
+.switch-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.switch-options span {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.4rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.switch-options input:checked + span {
+  background: var(--surface-raised);
+  color: var(--accent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+.primary,
+.secondary,
+.text-button {
+  border: 0;
+  border-radius: 0.5rem;
+  font-weight: 700;
+}
+
+.primary,
+.secondary {
+  padding: 0.7rem 1rem;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.primary:hover {
+  background: var(--accent-hover);
+}
+
+.secondary {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.secondary:hover,
+.text-button:hover {
+  color: var(--accent);
+}
+
+.compact {
+  padding: 0.55rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.text-button {
+  padding: 0.25rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.editor-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--background);
+}
+
+.panel-heading {
+  min-height: 3.25rem;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-heading > label {
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.output-heading {
+  align-items: flex-start;
+}
+
+.output-heading .button-group {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 24rem;
+  padding: 1rem;
+  resize: vertical;
+  border: 0;
+  border-radius: 0;
+  outline-offset: -3px;
+  background: transparent;
+  color: var(--text);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+#bib-output {
+  background: var(--surface-raised);
+}
+
+.actions {
+  min-height: 3.5rem;
+  padding-top: 1rem;
+}
+
+.status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.status.error {
+  color: var(--error);
+}
+
+.warnings {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--warning-border);
+  border-radius: 0.6rem;
+  background: var(--warning-bg);
+  font-size: 0.85rem;
+}
+
+.warnings h2 {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.warnings ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.local-notice {
+  margin: 1.25rem 0 0;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.site-footer {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-block: 1.5rem 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.site-footer a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+}
+
+.dialog-heading {
+  align-items: flex-start;
+}
+
+.dialog-heading h2 {
+  margin-bottom: 0;
+  font-size: 1.25rem;
+}
+
+dialog {
+  width: min(38rem, calc(100% - 2rem));
+  max-height: min(42rem, calc(100vh - 2rem));
+  padding: 1.5rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.info-content {
+  padding-top: 1.25rem;
+  color: var(--muted);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+@media (max-width: 48rem) {
+  .app-shell {
+    padding-top: 2rem;
+  }
+
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  textarea {
+    min-height: 17rem;
+  }
+}
+
+@media (max-width: 34rem) {
+  .site-header,
+  .toolbar,
+  .panel-heading,
+  .actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .site-header {
+    padding-block: 1rem;
+  }
+
+  .header-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .switch-options {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .output-heading .button-group {
+    justify-content: flex-start;
+  }
+
+  .language-label {
+    width: 100%;
+  }
+}

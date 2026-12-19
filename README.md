@@ -1,0 +1,82 @@
+# risbiber
+
+Risbiber is a client-only RIS reference converter. Paste RIS records into the browser and receive BibTeX or biblatex syntax suitable for Biber. Conversion happens in memory on the device; there is no application backend, account, analytics, or upload.
+
+## Features
+
+- Two output modes selected with a switch: traditional **BibTeX** and **biblatex (Biber)**.
+- Multiple RIS records, repeated authors and keywords, common reference types, continuation lines, and CRLF input.
+- Readable, deterministic, unique citation keys.
+- English and German UI languages, with browser-language detection.
+- Light and dark themes, with system-theme detection and a manual toggle.
+- Copy and `.bib` download actions.
+- Configurable privacy policy, legal notice, source link, default language, and default format.
+- No third-party JavaScript dependencies, CDNs, web fonts, build step, or network requests for conversion.
+
+## Run locally
+
+Node.js 20 or newer is required only for the included static server and the tests. The application itself runs in a browser.
+
+```sh
+npm start
+```
+
+Open [the local risbiber page](http://127.0.0.1:3000). The server listens on `127.0.0.1` only. Set `PORT` to use a different local port:
+
+```sh
+PORT=8080 npm start
+```
+
+There is nothing to install and no build command to run. Serve the repository root with any static HTTP server if you prefer another local server. ES modules should be served over HTTP rather than opened through `file://`.
+
+## Use
+
+1. Paste RIS data containing `TY  - ...` records and `ER  -` terminators into **RIS input**.
+2. Choose **BibTeX** or **biblatex (Biber)**.
+3. Edit the input or select **Convert**. Conversion also runs automatically after a short pause.
+4. Copy the output or download it as a `.bib` file.
+
+The **Load example** button provides a working sample. Parser warnings are shown below the editors; a missing final `ER` is converted with a warning rather than silently discarded.
+
+### Output modes
+
+Biber is a bibliography processor, not a separate citation-file syntax. The **biblatex (Biber)** option therefore emits biblatex-flavored `.bib` files for Biber; it does not execute Biber or require a TeX installation.
+
+| RIS information | BibTeX mode | biblatex/Biber mode |
+| --- | --- | --- |
+| Journal title | `journal` | `journaltitle` |
+| Publication date | `year` | `date`, including month/day when supplied |
+| Place | `address` | `location` |
+| Thesis institution | `school` | `institution` |
+| Chapters | `@inbook` | `@incollection` |
+| Theses | `@phdthesis` | `@thesis` |
+| Reports | `@techreport` | `@report` |
+| Online resources | `@misc` | `@online` |
+| Access date | omitted | `urldate` |
+
+Common fields include authors, editors, title, container title, volume, issue, pages, edition, series, publisher, DOI, URL, ISBN/ISSN, abstract, keywords, language, and notes. See [the architecture document](docs/architecture.md) for the complete mapping and conversion pipeline.
+
+## Configuration
+
+Edit [`config/site.config.js`](config/site.config.js) to configure the site without changing the converter:
+
+- `defaultLanguage` and `languages`: available UI languages. Add a catalog in `locales/` and register it in `src/i18n.js` when adding a language.
+- `defaultFormat`: `bibtex` or `biber`.
+- `defaultTheme`: `system`, `light`, or `dark`.
+- `sourceUrl`: source-code link shown in the footer; an empty value hides it.
+- `privacyPolicy` and `legalNotice`: text keyed by language. Empty text hides the corresponding footer button. Add the operator's actual legal notice before deploying publicly; no legal identity is invented by the project.
+
+Language, theme, and format preferences are stored under `risbiber.*` keys in browser local storage. RIS input and generated output are never written to local storage, cookies, or a server.
+
+## Development
+
+```sh
+npm test
+npm run check
+```
+
+The tests use Node's built-in test runner and require no packages. The converter is split into pure modules so it can be tested without a browser. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules and [docs/architecture.md](docs/architecture.md) for module boundaries and security constraints.
+
+## License
+
+Risbiber is distributed under the GNU Affero General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE). First-party JavaScript is covered by that license. Third-party dependency licenses, if any are ever added, belong in [`licence/`](licence/README.md).

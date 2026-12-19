@@ -1,0 +1,243 @@
+import { getFirstValue, getValues, parseRis } from './ris-parser.js';
+
+export const OUTPUT_FORMATS = Object.freeze({
+  BIBTEX: 'bibtex',
+  BIBER: 'biber',
+});
+
+const ENTRY_TYPES = {
+  bibtex: {
+    JOUR: 'article',
+    ABST: 'article',
+    NEWS: 'article',
+    MGZN: 'article',
+    BOOK: 'book',
+    PAMP: 'booklet',
+    CHAP: 'inbook',
+    CONF: 'inproceedings',
+    CPAPER: 'inproceedings',
+    INPR: 'inproceedings',
+    THES: 'phdthesis',
+    RPRT: 'techreport',
+    UNPB: 'unpublished',
+  },
+  biber: {
+    JOUR: 'article',
+    ABST: 'article',
+    NEWS: 'article',
+    MGZN: 'article',
+    BOOK: 'book',
+    PAMP: 'book',
+    CHAP: 'incollection',
+    CONF: 'inproceedings',
+    CPAPER: 'inproceedings',
+    INPR: 'inproceedings',
+    THES: 'thesis',
+    RPRT: 'report',
+    UNPB: 'unpublished',
+    ELEC: 'online',
+    WEB: 'online',
+    ONLINE: 'online',
+    ICOMM: 'online',
+    BLOG: 'online',
+    PAT: 'patent',
+  },
+};
+
+const JOURNAL_TYPES = new Set(['JOUR', 'ABST', 'NEWS', 'MGZN']);
+const BOOK_TITLE_TYPES = new Set(['CHAP', 'CONF', 'CPAPER', 'INPR']);
+const THESIS_TYPES = new Set(['THES']);
+const REPORT_TYPES = new Set(['RPRT']);
+const ONLINE_TYPES = new Set(['ELEC', 'WEB', 'ONLINE', 'ICOMM', 'BLOG']);
+const TITLE_STOP_WORDS = new Set(['a', 'an', 'and', 'der', 'die', 'das', 'of', 'on', 'the', 'von', 'zu']);
+
+function clean(value) {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+function first(record, ...tags) {
+  return clean(getFirstValue(record, ...tags));
+}
+
+function all(record, ...tags) {
+  return getValues(record, ...tags).map(clean).filter(Boolean);
+}
+
+function dateValue(raw) {
+  const value = clean(raw);
+  const match = value.match(/(\d{4})(?:[\/.-](\d{1,2}))?(?:[\/.-](\d{1,2}))?/);
+  if (!match) {
+    return { year: '', date: value };
+  }
+
+  const year = match[1];
+  const month = match[2]?.padStart(2, '0') ?? '';
+  const day = match[3]?.padStart(2, '0') ?? '';
+  return {
+    year,
+    date: [year, month, day].filter(Boolean).join('-'),
+  };
+}
+
+function pageRange(record) {
+  const start = first(record, 'SP');
+  const end = first(record, 'EP');
+  if (start && end && start !== end) {
+    return `${start}--${end}`;
+  }
+  return start || end;
+}
+
+export function formatPersonName(value) {
+  const name = clean(value);
+  if (!name) {
+    return '';
+  }
+  if (name.includes(',')) {
+    return name.split(',').map((part) => part.trim()).filter(Boolean).join(', ');
+  }
+  const parts = name.split(' ');
+  if (parts.length === 1) {
+    return name;
+  }
+  return `${parts.at(-1)}, ${parts.slice(0, -1).join(' ')}`;
+}
+
+function personList(record, ...tags) {
+  return [...new Set(all(record, ...tags))].map(formatPersonName).filter(Boolean).join(' and ');
+}
+
+export function escapeBibtex(value) {
+  const replacements = {
+    '\\': '\\textbackslash{}',
+    '&': '\\&',
+    '%': '\\%',
+    $: '\\$',
+    '#': '\\#',
+    _: '\\_',
+    '{': '\\{',
+    '}': '\\}',
+    '~': '\\textasciitilde{}',
+    '^': '\\textasciicircum{}',
+  };
+  return clean(value).replace(/[\\&%$#_{}~^]/g, (character) => replacements[character]);
+}
+
+function keyPart(value) {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+export function createCitationKey(record, usedKeys = new Set()) {
+  const author = first(record, 'AU', 'A1');
+  const familyName = author.includes(',') ? author.split(',')[0] : author.split(' ').at(-1);
+  const title = first(record, 'TI', 'T1');
+  const titleWords = title.split(' ').filter(Boolean);
+  const significantWord = titleWords.find((word) => {
+    const part = keyPart(word);
+    return part && !TITLE_STOP_WORDS.has(part);
+  }) ?? titleWords.find((word) => keyPart(word)) ?? '';
+  const year = dateValue(first(record, 'PY', 'Y1', 'DA')).year || 'nd';
+  const base = `${keyPart(familyName ?? '') || 'reference'}${year}${keyPart(significantWord) || 'work'}`;
+  let key = base;
+  let suffix = 2;
+  while (usedKeys.has(key)) {
+    key = `${base}-${suffix}`;
+    suffix += 1;
+  }
+  usedKeys.add(key);
+  return key;
+}
+
+function entryType(record, format) {
+  return ENTRY_TYPES[format][record.type] ?? (format === 'biber' && ONLINE_TYPES.has(record.type) ? 'online' : 'misc');
+}
+
+function recordFields(record, format) {
+  const biber = format === OUTPUT_FORMATS.BIBER;
+  const fields = [];
+  const add = (name, value) => {
+    if (value) {
+      fields.push([name, escapeBibtex(value)]);
+    }
+  };
+
+  add('author', personList(record, 'AU', 'A1'));
+  add('editor', personList(record, 'A2', 'ED'));
+  add('title', first(record, 'TI', 'T1'));
+
+  if (BOOK_TITLE_TYPES.has(record.type)) {
+    add('booktitle', first(record, 'T2', 'BT'));
+  } else if (JOURNAL_TYPES.has(record.type)) {
+    add(biber ? 'journaltitle' : 'journal', first(record, 'JF', 'JO', 'T2'));
+  }
+
+  const published = dateValue(first(record, 'PY', 'Y1', 'DA'));
+  add(biber ? 'date' : 'year', biber ? published.date : published.year);
+  add('volume', first(record, 'VO'));
+  add('number', first(record, 'IS'));
+  add('pages', pageRange(record));
+  add('edition', first(record, 'ET'));
+  add('series', first(record, 'T3', 'SE'));
+
+  const publisher = first(record, 'PB');
+  if (THESIS_TYPES.has(record.type)) {
+    add(biber ? 'institution' : 'school', publisher);
+  } else if (REPORT_TYPES.has(record.type)) {
+    add('institution', publisher);
+  } else {
+    add('publisher', publisher);
+  }
+  add(biber ? 'location' : 'address', first(record, 'PP', 'CY'));
+  add('doi', first(record, 'DO'));
+  add('url', first(record, 'UR'));
+
+  if (JOURNAL_TYPES.has(record.type)) {
+    add('issn', first(record, 'SN'));
+  } else {
+    add('isbn', first(record, 'SN'));
+  }
+
+  add('abstract', first(record, 'AB', 'N2'));
+  add('keywords', all(record, 'KW').join(', '));
+  add('language', first(record, 'LA'));
+  add('note', all(record, 'N1').join('; '));
+  if (THESIS_TYPES.has(record.type) || REPORT_TYPES.has(record.type)) {
+    add('type', first(record, 'M3'));
+  }
+  if (biber) {
+    add('urldate', dateValue(first(record, 'Y2')).date);
+  }
+
+  return fields;
+}
+
+export function convertRecords(records, options = {}) {
+  const format = options.format ?? OUTPUT_FORMATS.BIBTEX;
+  if (!Object.values(OUTPUT_FORMATS).includes(format)) {
+    throw new RangeError(`Unsupported output format: ${format}`);
+  }
+
+  const usedKeys = new Set();
+  const entries = records.map((record) => {
+    const key = createCitationKey(record, usedKeys);
+    const fields = recordFields(record, format);
+    const type = entryType(record, format);
+    if (fields.length === 0) {
+      return `@${type}{${key}}`;
+    }
+    const body = fields.map(([name, value]) => `  ${name} = {${value}}`).join(',\n');
+    return `@${type}{${key},\n${body},\n}`;
+  });
+
+  return entries.length > 0 ? `${entries.join('\n\n')}\n` : '';
+}
+
+export function convertRis(source, options = {}) {
+  const { records, warnings } = parseRis(source);
+  const output = convertRecords(records, options);
+  return { output, warnings, recordCount: records.length };
+}
