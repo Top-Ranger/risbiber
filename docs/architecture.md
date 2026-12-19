@@ -106,7 +106,7 @@ For journal records, `SN` becomes `issn`; for other records it becomes `isbn`. P
 
 Names already containing commas are normalized as `Family, Given`; names without commas are interpreted as `Given ... Family` and rearranged. Multiple people are joined with ` and `. This is a convention-based conversion, so corporate authors or unusually structured names may need review in the output.
 
-Citation keys combine a normalized family name, year (or `nd`), and the first significant title word. Diacritics are folded and punctuation removed. Collisions receive `-2`, `-3`, and so on. Keys are deterministic for the same ordered input.
+Citation keys combine the first author's normalized family name, capitalized, and the year (or `nd`), following the `LastnameYear` format. Diacritics are folded and punctuation removed. Collisions receive `-2`, `-3`, and so on. Keys are deterministic for the same ordered input.
 
 Values are emitted as braced fields. Backslashes, braces, `&`, `%`, `$`, `#`, `_`, `~`, and `^` are escaped for plain-text RIS input. Existing TeX markup is not executed or interpreted; users should review output containing pre-existing LaTeX commands.
 

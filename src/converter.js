@@ -49,7 +49,6 @@ const BOOK_TITLE_TYPES = new Set(['CHAP', 'CONF', 'CPAPER', 'INPR']);
 const THESIS_TYPES = new Set(['THES']);
 const REPORT_TYPES = new Set(['RPRT']);
 const ONLINE_TYPES = new Set(['ELEC', 'WEB', 'ONLINE', 'ICOMM', 'BLOG']);
-const TITLE_STOP_WORDS = new Set(['a', 'an', 'and', 'der', 'die', 'das', 'of', 'on', 'the', 'von', 'zu']);
 
 function clean(value) {
   return value.replace(/\s+/g, ' ').trim();
@@ -124,24 +123,19 @@ export function escapeBibtex(value) {
 }
 
 function keyPart(value) {
-  return value
+  const part = value
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
+  return part.charAt(0).toUpperCase() + part.slice(1);
 }
 
 export function createCitationKey(record, usedKeys = new Set()) {
   const author = first(record, 'AU', 'A1');
   const familyName = author.includes(',') ? author.split(',')[0] : author.split(' ').at(-1);
-  const title = first(record, 'TI', 'T1');
-  const titleWords = title.split(' ').filter(Boolean);
-  const significantWord = titleWords.find((word) => {
-    const part = keyPart(word);
-    return part && !TITLE_STOP_WORDS.has(part);
-  }) ?? titleWords.find((word) => keyPart(word)) ?? '';
   const year = dateValue(first(record, 'PY', 'Y1', 'DA')).year || 'nd';
-  const base = `${keyPart(familyName ?? '') || 'reference'}${year}${keyPart(significantWord) || 'work'}`;
+  const base = `${keyPart(familyName ?? '') || 'Reference'}${year}`;
   let key = base;
   let suffix = 2;
   while (usedKeys.has(key)) {
