@@ -52,19 +52,29 @@ const ONLINE_TYPES = new Set(['ELEC', 'WEB', 'ONLINE', 'ICOMM', 'BLOG']);
 
 const KNOWN_TAGS = new Set([
   'TY', 'ER',
-  'AU', 'A1', 'A2', 'ED',
-  'TI', 'T1', 'T2', 'T3', 'BT',
-  'JF', 'JO',
+  'AU', 'A1', 'A2', 'A3', 'A4', 'ED', 'TA',
+  'TI', 'T1', 'T2', 'T3', 'BT', 'ST', 'TT', 'CT',
+  'JF', 'JO', 'J1', 'J2', 'JA',
   'PY', 'Y1', 'Y2', 'DA',
-  'VO', 'IS', 'SP', 'EP',
+  'VO', 'VL', 'IS', 'SP', 'EP', 'NP',
   'ET', 'SE',
   'PB', 'PP', 'CY',
   'DO', 'UR', 'SN',
   'AB', 'N2', 'KW', 'LA', 'N1', 'M3',
+  'AN', 'CN', 'ID', 'LB', 'AD', 'AV',
+  'B1', 'B2', 'CA', 'CP', 'DB', 'DP',
+  'M1', 'M2', 'OP', 'RI', 'RN', 'RP',
+  'L1', 'L2', 'L3', 'L4', 'LK',
+  'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8',
+  'U1', 'U2', 'U3', 'U4', 'U5',
 ]);
 
 function clean(value) {
   return value.replace(/\s+/g, ' ').trim();
+}
+
+function cleanDoi(value) {
+  return clean(value).replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '');
 }
 
 function first(record, ...tags) {
@@ -177,14 +187,14 @@ function recordFields(record, format) {
   add('title', first(record, 'TI', 'T1'));
 
   if (BOOK_TITLE_TYPES.has(record.type)) {
-    add('booktitle', first(record, 'T2', 'BT'));
+    add('booktitle', first(record, 'T2', 'BT', 'CT'));
   } else if (JOURNAL_TYPES.has(record.type)) {
     add(biber ? 'journaltitle' : 'journal', first(record, 'JF', 'JO', 'T2'));
   }
 
   const published = dateValue(first(record, 'PY', 'Y1', 'DA'));
   add(biber ? 'date' : 'year', biber ? published.date : published.year);
-  add('volume', first(record, 'VO'));
+  add('volume', first(record, 'VO', 'VL'));
   add('number', first(record, 'IS'));
   add('pages', pageRange(record));
   add('edition', first(record, 'ET'));
@@ -199,7 +209,7 @@ function recordFields(record, format) {
     add('publisher', publisher);
   }
   add(biber ? 'location' : 'address', first(record, 'PP', 'CY'));
-  add('doi', first(record, 'DO'));
+  add('doi', cleanDoi(first(record, 'DO')));
   add('url', first(record, 'UR'));
 
   if (JOURNAL_TYPES.has(record.type)) {
@@ -211,11 +221,28 @@ function recordFields(record, format) {
   add('abstract', first(record, 'AB', 'N2'));
   add('keywords', all(record, 'KW').join(', '));
   add('language', first(record, 'LA'));
-  add('note', all(record, 'N1').join('; '));
+
+  const notes = [...all(record, 'N1')];
+  const db = first(record, 'DB');
+  if (db) notes.push(`Database: ${db}`);
+  const dp = first(record, 'DP');
+  if (dp) notes.push(`Database provider: ${dp}`);
+  const op = first(record, 'OP');
+  if (op) notes.push(`Original publication: ${op}`);
+  const rn = first(record, 'RN');
+  if (rn) notes.push(rn);
+  const rp = first(record, 'RP');
+  if (rp) notes.push(`Reprint edition: ${rp}`);
+  add('note', notes.join('; '));
+
   if (THESIS_TYPES.has(record.type) || REPORT_TYPES.has(record.type)) {
     add('type', first(record, 'M3'));
   }
   if (biber) {
+    add('shorttitle', first(record, 'ST'));
+    add('translatedtitle', first(record, 'TT'));
+    add('shortjournal', first(record, 'J1', 'J2', 'JA'));
+    add('pagetotal', first(record, 'NP'));
     add('urldate', dateValue(first(record, 'Y2')).date);
   }
 

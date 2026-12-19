@@ -206,22 +206,33 @@ test('does not warn for any known tags', () => {
 AU  - Doe, Jane
 A1  - Smith, John
 A2  - Editor, Ed
+A3  - Tertiary, Author
+A4  - Subsidiary, Author
 ED  - Editor Two
+TA  - Translated, Author
 TI  - Title
 T1  - Title alt
 T2  - Container
 T3  - Series
 BT  - Book title
+ST  - Short title
+TT  - Translated title
+CT  - Conference title
 JF  - Journal
 JO  - Journal alt
+J1  - J. Alt.
+J2  - J. Alt. 2
+JA  - JAlt
 PY  - 2024
 Y1  - 2024
 Y2  - 2025/01/01
 DA  - 2024/01/01
 VO  - 1
+VL  - 1
 IS  - 2
 SP  - 10
 EP  - 20
+NP  - 15
 ET  - 2nd
 SE  - Series alt
 PB  - Publisher
@@ -236,9 +247,116 @@ KW  - keyword
 LA  - en
 N1  - Note
 M3  - Type
+AN  - 12345
+CN  - QC301
+ID  - ref-001
+LB  - label
+AD  - 123 Main St
+AV  - Archive location
+B1  - 1
+B2  - 2
+CA  - Caption
+CP  - Content
+DB  - PubMed
+DP  - NLM
+M1  - 1
+M2  - 2
+OP  - Original pub
+RI  - Reviewed item
+RN  - Research note
+RP  - Reprint
+L1  - file.pdf
+L2  - file2.pdf
+L3  - related
+L4  - figure
+LK  - https://example.org/link
+C1  - custom1
+C2  - custom2
+C3  - custom3
+C4  - custom4
+C5  - custom5
+C6  - custom6
+C7  - custom7
+C8  - custom8
+U1  - user1
+U2  - user2
+U3  - user3
+U4  - user4
+U5  - user5
 ER  -`;
   const result = convertRis(input);
 
   const unknownWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'warningUnknownTag');
   assert.equal(unknownWarnings.length, 0);
+});
+
+test('strips DOI URL prefixes from DO tag', () => {
+  const prefixes = [
+    'https://doi.org/10.1000/test',
+    'https://dx.doi.org/10.1000/test',
+    'http://doi.org/10.1000/test',
+    'http://dx.doi.org/10.1000/test',
+    'HTTPS://DOI.ORG/10.1000/test',
+  ];
+
+  for (const prefix of prefixes) {
+    const input = `TY  - JOUR\nTI  - Title\nDO  - ${prefix}\nER  -`;
+    const { output } = convertRis(input);
+    assert.match(output, /doi = \{10\.1000\/test\}/, `Failed for prefix: ${prefix}`);
+    assert.doesNotMatch(output, /doi\.org/, `Prefix not stripped for: ${prefix}`);
+  }
+});
+
+test('keeps bare DOI unchanged', () => {
+  const input = 'TY  - JOUR\nTI  - Title\nDO  - 10.1000/test\nER  -';
+  const { output } = convertRis(input);
+  assert.match(output, /doi = \{10\.1000\/test\}/);
+});
+
+test('maps VL as volume alias', () => {
+  const input = 'TY  - JOUR\nTI  - Title\nVL  - 42\nER  -';
+  const { output } = convertRis(input);
+  assert.match(output, /volume = \{42\}/);
+});
+
+test('maps CT as booktitle for conference types', () => {
+  const input = 'TY  - CONF\nTI  - Title\nCT  - Proceedings of Testing\nER  -';
+  const { output } = convertRis(input);
+  assert.match(output, /booktitle = \{Proceedings of Testing\}/);
+});
+
+test('maps DB, DP, OP, RN, RP into note field', () => {
+  const input = `TY  - JOUR
+TI  - Title
+N1  - Existing note
+DB  - PubMed
+DP  - NLM
+OP  - Originally published elsewhere
+RN  - Research notes here
+RP  - Reprint 2020
+ER  -`;
+  const { output } = convertRis(input);
+  assert.match(output, /note = \{Existing note; Database: PubMed; Database provider: NLM; Original publication: Originally published elsewhere; Research notes here; Reprint edition: Reprint 2020\}/);
+});
+
+test('maps biblatex-only fields for biber format', () => {
+  const input = `TY  - JOUR
+TI  - Title
+ST  - Short
+TT  - Translated
+J1  - J. Test
+NP  - 25
+ER  -`;
+  const bibtex = convertRis(input, { format: 'bibtex' }).output;
+  const biber = convertRis(input, { format: 'biber' }).output;
+
+  assert.doesNotMatch(bibtex, /shorttitle/);
+  assert.doesNotMatch(bibtex, /translatedtitle/);
+  assert.doesNotMatch(bibtex, /shortjournal/);
+  assert.doesNotMatch(bibtex, /pagetotal/);
+
+  assert.match(biber, /shorttitle = \{Short\}/);
+  assert.match(biber, /translatedtitle = \{Translated\}/);
+  assert.match(biber, /shortjournal = \{J\. Test\}/);
+  assert.match(biber, /pagetotal = \{25\}/);
 });
