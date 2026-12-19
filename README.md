@@ -1,9 +1,15 @@
 <div align="center">
-  <img src="logo.svg" alt="Risbiber logo" width="128" height="128">
+  <img src="logo.svg" alt="Risbiber logo: a beaver in sunglasses above the word rizz" width="128" height="128">
   <h1>risbiber</h1>
 </div>
 
 Risbiber is a client-only RIS reference converter. Paste RIS records into the browser and receive BibTeX or biblatex syntax suitable for Biber. Conversion happens in memory on the device; there is no application backend, account, analytics, or upload.
+
+## Logo and wordplay
+
+**Risbiber** is a bilingual pun: **ris** is read as **rizz** (“charisma” or “charm”), while **Biber** is the German word for **beaver**.
+
+The logo shows a confident beaver in sunglasses—the “rizz” part—with buck teeth and a flat tail that identify it as a beaver. The **rizz** wordmark below reinforces the joke: literally, a beaver with rizz.
 
 ## Features
 
