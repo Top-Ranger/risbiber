@@ -67,9 +67,18 @@
           <section class="editor-panel">
             <div class="panel-heading">
               <label for="ris-input" data-i18n="inputLabel">RIS input</label>
-              <button id="clear-button" class="text-button" type="button" data-i18n="clear">Clear</button>
+              <div class="button-group">
+                <button id="file-button" class="text-button" type="button" data-i18n="uploadFile">Upload .ris</button>
+                <button id="clear-button" class="text-button" type="button" data-i18n="clear">Clear</button>
+              </div>
+              <input type="file" id="file-input" accept=".ris,.txt" hidden>
             </div>
-            <textarea id="ris-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="TY  - JOUR&#10;AU  - Doe, Jane&#10;TI  - An example reference&#10;PY  - 2025&#10;ER  -"></textarea>
+            <div id="drop-zone" class="drop-zone">
+              <textarea id="ris-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="TY  - JOUR&#10;AU  - Doe, Jane&#10;TI  - An example reference&#10;PY  - 2025&#10;ER  -"></textarea>
+              <div id="drop-overlay" class="drop-overlay" hidden>
+                <span data-i18n="dropHint">Drop .ris file to load</span>
+              </div>
+            </div>
           </section>
 
           <section class="editor-panel">

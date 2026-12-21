@@ -17,6 +17,9 @@ The logo shows a confident beaver in sunglasses—the “rizz” part—with buc
 - Configurable Biber publication-date precision: full date or year only.
 - Multiple RIS records, repeated authors and keywords, common reference types, continuation lines, and CRLF input.
 - Readable, deterministic, unique citation keys.
+- File upload and drag-and-drop for `.ris` files, with text-file validation.
+- Duplicate record detection (same author, title, and year).
+- DOI and URL format validation warnings.
 - English and German UI languages, with browser-language detection.
 - Light and dark themes, with system-theme detection and a manual toggle.
 - Copy and `.bib` download actions.
@@ -41,13 +44,13 @@ There is nothing to install and no build command to run. Serve the repository ro
 
 ## Use
 
-1. Paste RIS data containing `TY  - ...` records and `ER  -` terminators into **RIS input**.
+1. Paste RIS data containing `TY  - ...` records and `ER  -` terminators into **RIS input**, or click **Upload .ris** / drag and drop a `.ris` file onto the input area.
 2. Choose **BibTeX** or **biblatex (Biber)**.
 3. Edit the input or select **Convert**. Conversion also runs automatically after a short pause.
 4. For Biber output, choose **Full date** or **Year only** for the publication date. This choice lasts for the current session; access dates (`urldate`) remain unchanged.
 5. Copy the output or download it as a `.bib` file.
 
-The **Load example** button provides a working sample. Parser warnings are shown below the editors; a missing final `ER` is converted with a warning rather than silently discarded.
+The **Load example** button provides a working sample. Parser warnings are shown below the editors; a missing final `ER` is converted with a warning rather than silently discarded. The converter also warns about duplicate records, malformed DOIs, and URLs without an `http://` or `https://` scheme.
 
 ### Output modes
 

@@ -106,6 +106,16 @@ The following well-known RIS tags are recognized but intentionally not mapped to
 
 Unknown tags (not in either the mapped or skipped set) are retained by the parser but are not emitted as nonstandard bibliography fields. This keeps output predictable across BibTeX styles. The converter returns a localized `warningUnknownTag` warning for each distinct unknown tag and an `infoSkippedTag` info message for each distinct deliberately skipped tag, both identified by record index and tag name. These messages are rendered inline below the editors alongside parser warnings, never as modal popups.
 
+### Additional warnings
+
+Beyond tag warnings, the converter emits:
+
+| Warning key | Trigger |
+| --- | --- |
+| `warningDuplicateRecord` | Two records share the same first author, title, and year (case-insensitive) |
+| `warningInvalidDoi` | A `DO` value does not match `10.\d{4,9}/...` after prefix stripping |
+| `warningInvalidUrl` | A `UR` value does not start with `http://` or `https://` |
+
 ### Entry types
 
 | RIS `TY` | BibTeX | biblatex/Biber |
@@ -120,6 +130,9 @@ Unknown tags (not in either the mapped or skipped set) are retained by the parse
 | `UNPB` | `unpublished` | `unpublished` |
 | `ELEC`, `WEB`, `ONLINE`, `ICOMM`, `BLOG` | `misc` | `online` |
 | `PAT` | `misc` | `patent` |
+| `STAND` | `manual` | `manual` |
+| `CASE`, `STAT` | `misc` | `legislation` |
+| `GEN`, `SOUND`, `MAP`, `VIDEO` | `misc` | `misc` |
 | Other values | `misc` | `misc` |
 
 For journal records, `SN` becomes `issn`; for other records it becomes `isbn`. Page ranges use the BibTeX/biblatex `--` convention. Dates accept a four-digit year with optional `/`, `-`, or `.` separated month and day. BibTeX receives the year; biblatex receives the normalized `date` and optional `urldate`. Biber publication dates can be emitted as `full` (the default) or `year` through `biberDateFormat`; year-only mode falls back to the original value if no four-digit year can be parsed. The access-date `urldate` always retains its full normalized precision.
@@ -135,6 +148,8 @@ Values are emitted as braced fields. Backslashes, braces, `&`, `%`, `$`, `#`, `_
 ## UI and internationalization
 
 The UI contains one input textarea and one output textarea. Radio inputs form the output-format switch and, for Biber output, the publication-date precision switch. Conversion runs on demand, after input changes, and when either switch changes. Copy uses the asynchronous Clipboard API with a local selection fallback; download creates a local `Blob` and object URL.
+
+The input panel supports file loading via an "Upload .ris" button (native file picker) and drag-and-drop onto the textarea. Files are validated before reading: a 10 MB size cap, an extension/MIME allowlist for text formats, and a null-byte check on content reject binary files. Accepted files are read with the File API entirely in browser memory; file contents are never persisted or transmitted.
 
 The theme is represented by `data-theme` on the root element. CSS variables provide light and dark palettes, while a media query supplies the initial system preference. The language selector uses local catalogs and `src/i18n.js`; all visible strings have a translation key. Preference storage is limited to language, theme, and format. Biber date precision is session-only and starts from `defaultBiberDateFormat` in the site configuration, falling back to `full` when that setting is absent or invalid.
 

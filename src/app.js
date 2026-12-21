@@ -25,6 +25,10 @@ const elements = {
   download: byId('download-button'),
   clear: byId('clear-button'),
   example: byId('example-button'),
+  fileButton: byId('file-button'),
+  fileInput: byId('file-input'),
+  dropZone: byId('drop-zone'),
+  dropOverlay: byId('drop-overlay'),
   status: byId('status'),
   warnings: byId('warnings'),
   warningsList: byId('warnings-list'),
@@ -242,6 +246,65 @@ function downloadOutput() {
   setStatus(translate(language, 'downloaded'));
 }
 
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const TEXT_EXTENSIONS = new Set(['ris', 'txt', 'text', 'md', 'csv', 'tsv', 'json', 'xml', 'bib']);
+const TEXT_MIME_TYPES = new Set(['text/plain', 'text/ris', 'application/ris', 'application/x-ris', 'text/csv', 'text/tab-separated-values', 'application/json', 'application/xml', 'text/xml', 'application/x-bibtex', 'text/x-bibtex']);
+
+function isTextFile(file) {
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (TEXT_EXTENSIONS.has(ext)) return true;
+  if (file.type && TEXT_MIME_TYPES.has(file.type)) return true;
+  if (file.type?.startsWith('text/')) return true;
+  if (!file.type && !ext) return true;
+  return false;
+}
+
+async function loadFile(file) {
+  if (!file) return;
+  if (file.size > MAX_FILE_SIZE) {
+    setStatus(translate(language, 'fileTooLarge'), true);
+    return;
+  }
+  if (!isTextFile(file)) {
+    setStatus(translate(language, 'fileWrongType', { name: file.name }), true);
+    return;
+  }
+  try {
+    const text = await file.text();
+    if (text.includes('\0')) {
+      setStatus(translate(language, 'fileWrongType', { name: file.name }), true);
+      return;
+    }
+    elements.input.value = text;
+    convert();
+    setStatus(translate(language, 'fileLoaded', { name: file.name }));
+  } catch {
+    setStatus(translate(language, 'fileError'), true);
+  }
+}
+
+function handleDrop(event) {
+  event.preventDefault();
+  elements.dropZone.classList.remove('dragover');
+  elements.dropOverlay.hidden = true;
+  const file = event.dataTransfer?.files?.[0];
+  if (file) loadFile(file);
+}
+
+function handleDragOver(event) {
+  event.preventDefault();
+  elements.dropZone.classList.add('dragover');
+  elements.dropOverlay.hidden = false;
+}
+
+function handleDragLeave(event) {
+  event.preventDefault();
+  if (!elements.dropZone.contains(event.relatedTarget)) {
+    elements.dropZone.classList.remove('dragover');
+    elements.dropOverlay.hidden = true;
+  }
+}
+
 function showInfo(kind) {
   const text = configuredText(kind);
   if (!text) {
@@ -298,6 +361,14 @@ elements.biberDateFormats.forEach((input) => {
 elements.convert.addEventListener('click', convert);
 elements.copy.addEventListener('click', copyOutput);
 elements.download.addEventListener('click', downloadOutput);
+elements.fileButton.addEventListener('click', () => elements.fileInput.click());
+elements.fileInput.addEventListener('change', () => {
+  loadFile(elements.fileInput.files?.[0]);
+  elements.fileInput.value = '';
+});
+elements.dropZone.addEventListener('dragover', handleDragOver);
+elements.dropZone.addEventListener('dragleave', handleDragLeave);
+elements.dropZone.addEventListener('drop', handleDrop);
 elements.clear.addEventListener('click', () => {
   elements.input.value = '';
   elements.output.value = '';

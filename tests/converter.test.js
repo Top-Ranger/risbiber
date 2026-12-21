@@ -437,3 +437,114 @@ ER  -`;
   assert.match(biber, /shortjournal = \{J\. Test\}/);
   assert.match(biber, /pagetotal = \{25\}/);
 });
+
+test('maps additional RIS types: STAND, GEN, SOUND, MAP, VIDEO, CASE, STAT', () => {
+  const records = [
+    ['STAND', 'manual', 'manual'],
+    ['GEN', 'misc', 'misc'],
+    ['SOUND', 'misc', 'misc'],
+    ['MAP', 'misc', 'misc'],
+    ['VIDEO', 'misc', 'misc'],
+    ['CASE', 'misc', 'legislation'],
+    ['STAT', 'misc', 'legislation'],
+  ];
+
+  for (const [risType, bibtexType, biberType] of records) {
+    const input = `TY  - ${risType}\nTI  - Title\nER  -`;
+    const bibtex = convertRis(input, { format: 'bibtex' }).output;
+    const biber = convertRis(input, { format: 'biber' }).output;
+    assert.match(bibtex, new RegExp(`^@${bibtexType}\\{`), `${risType} bibtex`);
+    assert.match(biber, new RegExp(`^@${biberType}\\{`), `${risType} biber`);
+  }
+});
+
+test('warns about duplicate records with same author, title, and year', () => {
+  const input = `TY  - JOUR
+AU  - Doe, Jane
+TI  - Same Title
+PY  - 2024
+ER  -
+TY  - JOUR
+AU  - Doe, Jane
+TI  - Same Title
+PY  - 2024
+ER  -
+TY  - JOUR
+AU  - Smith, John
+TI  - Different Title
+PY  - 2024
+ER  -`;
+  const result = convertRis(input);
+  const dupWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'warningDuplicateRecord');
+  assert.equal(dupWarnings.length, 1);
+  assert.deepEqual(dupWarnings[0].params, { record: 2, first: 1 });
+});
+
+test('does not warn about duplicates when year differs', () => {
+  const input = `TY  - JOUR
+AU  - Doe, Jane
+TI  - Same Title
+PY  - 2024
+ER  -
+TY  - JOUR
+AU  - Doe, Jane
+TI  - Same Title
+PY  - 2025
+ER  -`;
+  const result = convertRis(input);
+  const dupWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'warningDuplicateRecord');
+  assert.equal(dupWarnings.length, 0);
+});
+
+test('does not warn about duplicates when author differs', () => {
+  const input = `TY  - JOUR
+AU  - Doe, Jane
+TI  - Same Title
+PY  - 2024
+ER  -
+TY  - JOUR
+AU  - Smith, John
+TI  - Same Title
+PY  - 2024
+ER  -`;
+  const result = convertRis(input);
+  const dupWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'warningDuplicateRecord');
+  assert.equal(dupWarnings.length, 0);
+});
+
+test('warns about invalid DOI format', () => {
+  const input = 'TY  - JOUR\nTI  - Title\nDO  - not-a-doi\nER  -';
+  const result = convertRis(input);
+  const doiWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'warningInvalidDoi');
+  assert.equal(doiWarnings.length, 1);
+  assert.deepEqual(doiWarnings[0].params, { record: 1, value: 'not-a-doi' });
+});
+
+test('does not warn about valid DOI format', () => {
+  const input = 'TY  - JOUR\nTI  - Title\nDO  - 10.1000/test\nER  -';
+  const result = convertRis(input);
+  const doiWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'warningInvalidDoi');
+  assert.equal(doiWarnings.length, 0);
+});
+
+test('warns about invalid URL format', () => {
+  const input = 'TY  - JOUR\nTI  - Title\nUR  - ftp://example.org\nER  -';
+  const result = convertRis(input);
+  const urlWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'warningInvalidUrl');
+  assert.equal(urlWarnings.length, 1);
+  assert.deepEqual(urlWarnings[0].params, { record: 1, value: 'ftp://example.org' });
+});
+
+test('does not warn about valid URL format', () => {
+  const input = 'TY  - JOUR\nTI  - Title\nUR  - https://example.org/page\nER  -';
+  const result = convertRis(input);
+  const urlWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'warningInvalidUrl');
+  assert.equal(urlWarnings.length, 0);
+});
+
+test('warns about URL without scheme', () => {
+  const input = 'TY  - JOUR\nTI  - Title\nUR  - example.org/page\nER  -';
+  const result = convertRis(input);
+  const urlWarnings = result.warnings.filter((w) => typeof w === 'object' && w.key === 'warningInvalidUrl');
+  assert.equal(urlWarnings.length, 1);
+});
