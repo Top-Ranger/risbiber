@@ -1,4 +1,4 @@
-import { BIBER_DATE_FORMATS, convertRis, OUTPUT_FORMATS } from './converter.js';
+import { BIBER_DATE_FORMATS, convertInput, OUTPUT_FORMATS } from './converter.js';
 import { messages, translate } from './i18n.js';
 
 let siteConfig;
@@ -196,19 +196,23 @@ function convert() {
     elements.output.value = '';
     renderWarnings([]);
     setStatus(translate(language, 'statusEmpty'));
-    return;
+    return false;
   }
 
   try {
-    const result = convertRis(elements.input.value, { format, biberDateFormat });
+    const result = convertInput(elements.input.value, { format, biberDateFormat });
     elements.output.value = result.output;
     renderWarnings(result.warnings);
     setStatus(translate(language, 'statusConverted', { count: result.recordCount }));
+    return true;
   } catch (error) {
     elements.output.value = '';
     renderWarnings([]);
-    const detail = error instanceof Error ? error.message : String(error);
+    const detail = error instanceof Error
+      ? (error.key ? translate(language, error.key, error.params) : error.message)
+      : String(error);
     setStatus(`${translate(language, 'statusError')} ${detail}`, true);
+    return false;
   }
 }
 
@@ -247,8 +251,8 @@ function downloadOutput() {
 }
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const TEXT_EXTENSIONS = new Set(['ris', 'txt', 'text', 'md', 'csv', 'tsv', 'json', 'xml', 'bib']);
-const TEXT_MIME_TYPES = new Set(['text/plain', 'text/ris', 'application/ris', 'application/x-ris', 'text/csv', 'text/tab-separated-values', 'application/json', 'application/xml', 'text/xml', 'application/x-bibtex', 'text/x-bibtex']);
+const TEXT_EXTENSIONS = new Set(['ris', 'nbib', 'txt', 'text', 'md', 'csv', 'tsv', 'json', 'xml', 'bib']);
+const TEXT_MIME_TYPES = new Set(['text/plain', 'text/ris', 'application/ris', 'application/x-ris', 'application/nbib', 'application/x-nbib', 'text/csv', 'text/tab-separated-values', 'application/json', 'application/xml', 'text/xml', 'application/x-bibtex', 'text/x-bibtex']);
 
 function isTextFile(file) {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
@@ -276,8 +280,9 @@ async function loadFile(file) {
       return;
     }
     elements.input.value = text;
-    convert();
-    setStatus(translate(language, 'fileLoaded', { name: file.name }));
+    if (convert()) {
+      setStatus(translate(language, 'fileLoaded', { name: file.name }));
+    }
   } catch {
     setStatus(translate(language, 'fileError'), true);
   }
