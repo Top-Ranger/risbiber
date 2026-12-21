@@ -55,7 +55,7 @@ convertRecords(records, { format, biberDateFormat })
 BibTeX or biblatex string ----> output textarea / clipboard / local Blob download
 ```
 
-`src/input-parser.js` detects the format from strong record markers: `TY` for RIS and `PMID` for NBIB. It requires one format per text field and raises a localized `InputParseError` when both markers occur or neither can be detected. This is intentional: both formats use similar padded tags such as `AU`, `TI`, and `AB`, so mixed input would make record boundaries and continuation lines ambiguous. Users never select the input format.
+RIS and NBIB are the only supported input formats for now; additional formats are out of scope unless separately approved. `src/input-parser.js` detects the format from strong record markers: `TY` for RIS and `PMID` for NBIB. It accepts multiple records of the detected format but requires one format per text field, raising a localized `InputParseError` when both markers occur or neither can be detected. This is intentional: both formats use similar padded tags such as `AU`, `TI`, and `AB`, so mixed input would make record boundaries and continuation lines ambiguous. Users never select the input format.
 
 `src/ris-parser.js` has no DOM or Node dependencies. It recognizes two-character uppercase RIS tags, preserves repeated fields in input order, supports continuation lines, and returns both records and warnings. `TY` starts a record and `ER` finishes it. A new `TY` or end-of-input closes an unterminated record with a warning. Empty input or input without records raises `RisParseError`.
 

@@ -14,6 +14,7 @@ Thank you for improving risbiber. These rules apply to every contributor and eve
 8. **Keep languages complete.** Add or update every configured catalog when changing a visible string. Do not hardcode a new user-facing string only in `app.js` or HTML. Test catalog key consistency.
 9. **Keep configuration operator-friendly.** Site-specific privacy and legal text belongs in `config/site.config.js`, copied from `config/site.config.example.js`, not in converter logic. Do not invent an operator's legal identity or contact details. Configuration changes are not program modifications under the AGPL; see the README "License" section.
 10. **Make focused changes.** Follow the existing module boundaries and style. Do not reformat unrelated files, add generated artifacts, or change unrelated behavior.
+11. **Keep the input-format scope explicit.** RIS and NBIB are the only supported input formats for now. Do not add another format without explicit project approval. Preserve automatic detection, multiple records of one format per text field, and localized rejection of mixed input; do not add a format selector.
 
 ## Engineering expectations
 

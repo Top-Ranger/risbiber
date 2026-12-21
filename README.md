@@ -50,7 +50,11 @@ There is nothing to install and no build command to run. Serve the repository ro
 4. For Biber output, choose **Full date** or **Year only** for the publication date. This choice lasts for the current session; access dates (`urldate`) remain unchanged.
 5. Copy the output or download it as a `.bib` file.
 
-Use one input format per text field. Mixed RIS and NBIB input is rejected with an explanation because the formats share tag syntax and mixed record boundaries would be ambiguous; no format selector is needed.
+### Input-format policy
+
+RIS and NBIB are the only supported input formats for now; no additional formats are being added in the current scope. Each text field or uploaded file must contain only one of those formats, detected automatically—users never select it. Multiple records of the detected format are accepted.
+
+Mixed RIS and NBIB input is rejected with an explanation because the formats share tag syntax and mixed record boundaries would be ambiguous. Additional input formats require an explicit project decision and corresponding documentation updates.
 
 The **Load example** button provides a working RIS sample. Parser warnings are shown below the editors; a missing final RIS `ER` is converted with a warning rather than silently discarded. NBIB records can be separated by blank lines or a new `PMID` tag. The converter also warns about duplicate records, malformed DOIs, unknown tags, and URLs without an `http://` or `https://` scheme.
 
