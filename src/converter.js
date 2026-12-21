@@ -1,3 +1,5 @@
+import { parseInput } from './input-parser.js';
+import { parseNbib } from './nbib-parser.js';
 import { getFirstValue, getValues, parseRis } from './ris-parser.js';
 
 export const OUTPUT_FORMATS = Object.freeze({
@@ -378,10 +380,9 @@ function findValidationWarnings(records) {
   return warnings;
 }
 
-export function convertRis(source, options = {}) {
-  const { records, warnings } = parseRis(source);
+function convertParsedRecords(records, warnings, options, includeTagWarnings) {
   const output = convertRecords(records, options);
-  const tagWarnings = findTagWarnings(records);
+  const tagWarnings = includeTagWarnings ? findTagWarnings(records) : [];
   const duplicateWarnings = findDuplicateWarnings(records);
   const validationWarnings = findValidationWarnings(records);
   return {
@@ -389,4 +390,19 @@ export function convertRis(source, options = {}) {
     warnings: [...warnings, ...tagWarnings, ...duplicateWarnings, ...validationWarnings],
     recordCount: records.length,
   };
+}
+
+export function convertRis(source, options = {}) {
+  const { records, warnings } = parseRis(source);
+  return convertParsedRecords(records, warnings, options, true);
+}
+
+export function convertNbib(source, options = {}) {
+  const { records, warnings } = parseNbib(source);
+  return convertParsedRecords(records, warnings, options, false);
+}
+
+export function convertInput(source, options = {}) {
+  const { format, records, warnings } = parseInput(source);
+  return convertParsedRecords(records, warnings, options, format === 'ris');
 }

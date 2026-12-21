@@ -3,7 +3,7 @@
   <h1>risbiber</h1>
 </div>
 
-Risbiber is a client-only RIS reference converter. Paste RIS records into the browser and receive BibTeX or biblatex syntax suitable for Biber. Conversion happens in memory on the device; there is no application backend, account, analytics, or upload.
+Risbiber is a client-only RIS and NBIB reference converter. Paste records in either format into the browser and receive BibTeX or biblatex syntax suitable for Biber. Conversion happens in memory on the device; there is no application backend, account, analytics, or upload.
 
 ## Logo and wordplay
 
@@ -15,9 +15,9 @@ The logo shows a confident beaver in sunglasses—the “rizz” part—with buc
 
 - Two output modes selected with a switch: traditional **BibTeX** and **biblatex (Biber)**.
 - Configurable Biber publication-date precision: full date or year only.
-- Multiple RIS records, repeated authors and keywords, common reference types, continuation lines, and CRLF input.
+- Automatic RIS/NBIB detection, multiple records per input, common RIS reference types, repeated authors and keywords, continuation lines, and CRLF input.
 - Readable, deterministic, unique citation keys.
-- File upload and drag-and-drop for `.ris` files, with text-file validation.
+- File upload and drag-and-drop for `.ris`, `.nbib`, and `.txt` files, with text-file validation.
 - Duplicate record detection (same author, title, and year).
 - DOI and URL format validation warnings.
 - English and German UI languages, with browser-language detection.
@@ -44,19 +44,25 @@ There is nothing to install and no build command to run. Serve the repository ro
 
 ## Use
 
-1. Paste RIS data containing `TY  - ...` records and `ER  -` terminators into **RIS input**, or click **Upload .ris** / drag and drop a `.ris` file onto the input area.
+1. Paste RIS data containing `TY  - ...` records or NBIB data containing `PMID- ...` records into **RIS or NBIB input**, or click **Upload .ris/.nbib** / drag and drop a file onto the input area. The format is detected automatically, and multiple records are supported.
 2. Choose **BibTeX** or **biblatex (Biber)**.
 3. Edit the input or select **Convert**. Conversion also runs automatically after a short pause.
 4. For Biber output, choose **Full date** or **Year only** for the publication date. This choice lasts for the current session; access dates (`urldate`) remain unchanged.
 5. Copy the output or download it as a `.bib` file.
 
-The **Load example** button provides a working sample. Parser warnings are shown below the editors; a missing final `ER` is converted with a warning rather than silently discarded. The converter also warns about duplicate records, malformed DOIs, and URLs without an `http://` or `https://` scheme.
+### Input-format policy
+
+RIS and NBIB are the only supported input formats for now; no additional formats are being added in the current scope. Each text field or uploaded file must contain only one of those formats, detected automatically—users never select it. Multiple records of the detected format are accepted.
+
+Mixed RIS and NBIB input is rejected with an explanation because the formats share tag syntax and mixed record boundaries would be ambiguous. Additional input formats require an explicit project decision and corresponding documentation updates.
+
+The **Load example** button provides a working RIS sample. Parser warnings are shown below the editors; a missing final RIS `ER` is converted with a warning rather than silently discarded. NBIB records can be separated by blank lines or a new `PMID` tag. The converter also warns about duplicate records, malformed DOIs, unknown tags, and URLs without an `http://` or `https://` scheme.
 
 ### Output modes
 
 Biber is a bibliography processor, not a separate citation-file syntax. The **biblatex (Biber)** option therefore emits biblatex-flavored `.bib` files for Biber; it does not execute Biber or require a TeX installation.
 
-| RIS information | BibTeX mode | biblatex/Biber mode |
+| Input information | BibTeX mode | biblatex/Biber mode |
 | --- | --- | --- |
 | Journal title | `journal` | `journaltitle` |
 | Publication date | `year` | `date`, with full precision or year only |
@@ -68,7 +74,7 @@ Biber is a bibliography processor, not a separate citation-file syntax. The **bi
 | Online resources | `@misc` | `@online` |
 | Access date | omitted | `urldate` |
 
-Common fields include authors, editors, title, container title, volume, issue, pages, edition, series, publisher, DOI, URL, ISBN/ISSN, abstract, keywords, language, and notes. See [the architecture document](docs/architecture.md) for the complete mapping and conversion pipeline.
+Common fields include authors, editors, title, container title, volume, issue, pages, edition, series, publisher, DOI, URL, ISBN/ISSN, abstract, keywords, language, and notes. NBIB support currently targets PubMed journal records and normalizes them into the shared converter model. See [the architecture document](docs/architecture.md) for the complete mapping, supported NBIB tags, and conversion pipeline.
 
 ## Configuration
 
@@ -87,7 +93,7 @@ Edit `config/site.config.js` to configure the site without changing the converte
 - `sourceUrl`: source-code link shown in the footer; an empty value hides it.
 - `privacyPolicy` and `legalNotice`: text keyed by language. Empty text hides the corresponding footer button. Add the operator's actual legal notice before deploying publicly; no legal identity is invented by the project.
 
-Language, theme, and format preferences are stored under `risbiber.*` keys in browser local storage. RIS input and generated output are never written to local storage, cookies, or a server.
+Language, theme, and format preferences are stored under `risbiber.*` keys in browser local storage. RIS/NBIB input and generated output are never written to local storage, cookies, or a server.
 
 Editing `config/site.config.js` is **configuration, not a modification** of the program under AGPL-3.0-or-later. Changing these operator-specific values (privacy policy text, legal notice, default language, source URL, etc.) does not trigger the AGPL's copyleft obligations for the rest of the codebase. The AGPL applies to modifications of the program source itself, not to site-specific configuration data.
 
