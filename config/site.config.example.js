@@ -1,3 +1,10 @@
+// Operator configuration for risbiber.
+//
+// Editing this file (or your local config/site.config.js copy) is configuration,
+// not a modification of the program under AGPL-3.0-or-later. The AGPL's copyleft
+// obligations are not triggered by changing these values. See the "Configuration"
+// and "License" sections of README.md for details.
+
 export const siteConfig = {
   defaultLanguage: 'en',
   languages: ['en', 'de'],

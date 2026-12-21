@@ -138,7 +138,7 @@ The UI contains one input textarea and one output textarea. Radio inputs form th
 
 The theme is represented by `data-theme` on the root element. CSS variables provide light and dark palettes, while a media query supplies the initial system preference. The language selector uses local catalogs and `src/i18n.js`; all visible strings have a translation key. Preference storage is limited to language, theme, and format. Biber date precision is session-only and starts from `defaultBiberDateFormat` in the site configuration, falling back to `full` when that setting is absent or invalid.
 
-Privacy policy and legal notice are local configurable text in `config/site.config.js`, rendered in a native dialog. Empty legal text hides the legal-notice button. No remote legal documents are fetched.
+Privacy policy and legal notice are local configurable text in `config/site.config.js`, rendered in a native dialog. Empty legal text hides the legal-notice button. No remote legal documents are fetched. Operator edits to `config/site.config.js` are configuration data, not program modifications under AGPL-3.0-or-later; the copyleft obligations apply to the application source, not to deployment-specific configuration values.
 
 ## Local server and security boundaries
 

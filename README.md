@@ -86,6 +86,8 @@ Edit `config/site.config.js` to configure the site without changing the converte
 
 Language, theme, and format preferences are stored under `risbiber.*` keys in browser local storage. RIS input and generated output are never written to local storage, cookies, or a server.
 
+Editing `config/site.config.js` is **configuration, not a modification** of the program under AGPL-3.0-or-later. Changing these operator-specific values (privacy policy text, legal notice, default language, source URL, etc.) does not trigger the AGPL's copyleft obligations for the rest of the codebase. The AGPL applies to modifications of the program source itself, not to site-specific configuration data.
+
 ## Development
 
 ```sh
@@ -98,3 +100,5 @@ The tests use Node's built-in test runner and require no packages. The converter
 ## License
 
 Risbiber is distributed under the GNU Affero General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE). First-party JavaScript is covered by that license. Third-party dependency licenses, if any are ever added, belong in [`licence/`](licence/README.md).
+
+Operator configuration in `config/site.config.js` (copied from `config/site.config.example.js`) is treated as configuration data, not as a derivative work or modification of the program. Editing those values — privacy policy text, legal notice, default language, default format, theme, source URL — does not constitute a modification under the AGPL and does not trigger its source-disclosure requirements. The AGPL's obligations apply to changes in the application source code (`src/`, `server.mjs`, `index.html`, `styles.css`, etc.), not to deployment-specific configuration.
