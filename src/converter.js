@@ -25,6 +25,13 @@ const ENTRY_TYPES = {
     THES: 'phdthesis',
     RPRT: 'techreport',
     UNPB: 'unpublished',
+    STAND: 'manual',
+    GEN: 'misc',
+    SOUND: 'misc',
+    MAP: 'misc',
+    VIDEO: 'misc',
+    CASE: 'misc',
+    STAT: 'misc',
   },
   biber: {
     JOUR: 'article',
@@ -46,6 +53,13 @@ const ENTRY_TYPES = {
     ICOMM: 'online',
     BLOG: 'online',
     PAT: 'patent',
+    STAND: 'manual',
+    GEN: 'misc',
+    SOUND: 'misc',
+    MAP: 'misc',
+    VIDEO: 'misc',
+    CASE: 'legislation',
+    STAT: 'legislation',
   },
 };
 
@@ -315,9 +329,64 @@ function findTagWarnings(records) {
   return warnings;
 }
 
+function recordFingerprint(record) {
+  const title = first(record, 'TI', 'T1').toLowerCase();
+  const author = first(record, 'AU', 'A1').toLowerCase();
+  const year = dateValue(first(record, 'PY', 'Y1', 'DA')).year;
+  return `${author}|${title}|${year}`;
+}
+
+function findDuplicateWarnings(records) {
+  const warnings = [];
+  const seen = new Map();
+  records.forEach((record, recordIndex) => {
+    const fp = recordFingerprint(record);
+    if (!fp.replace(/\|/g, '')) return;
+    if (seen.has(fp)) {
+      warnings.push({
+        key: 'warningDuplicateRecord',
+        params: { record: recordIndex + 1, first: seen.get(fp) + 1 },
+      });
+    } else {
+      seen.set(fp, recordIndex);
+    }
+  });
+  return warnings;
+}
+
+const DOI_PATTERN = /^10\.\d{4,9}\/\S+$/i;
+const URL_PATTERN = /^https?:\/\/\S+$/i;
+
+function findValidationWarnings(records) {
+  const warnings = [];
+  records.forEach((record, recordIndex) => {
+    const doi = cleanDoi(first(record, 'DO'));
+    if (doi && !DOI_PATTERN.test(doi)) {
+      warnings.push({
+        key: 'warningInvalidDoi',
+        params: { record: recordIndex + 1, value: doi },
+      });
+    }
+    const url = first(record, 'UR');
+    if (url && !URL_PATTERN.test(url)) {
+      warnings.push({
+        key: 'warningInvalidUrl',
+        params: { record: recordIndex + 1, value: url },
+      });
+    }
+  });
+  return warnings;
+}
+
 export function convertRis(source, options = {}) {
   const { records, warnings } = parseRis(source);
   const output = convertRecords(records, options);
   const tagWarnings = findTagWarnings(records);
-  return { output, warnings: [...warnings, ...tagWarnings], recordCount: records.length };
+  const duplicateWarnings = findDuplicateWarnings(records);
+  const validationWarnings = findValidationWarnings(records);
+  return {
+    output,
+    warnings: [...warnings, ...tagWarnings, ...duplicateWarnings, ...validationWarnings],
+    recordCount: records.length,
+  };
 }
