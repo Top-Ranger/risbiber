@@ -31,6 +31,7 @@ export default {
   privacy: 'Datenschutzerklärung',
   legal: 'Impressum',
   source: 'Quellcode',
+  licence: 'AGPL-3.0-or-later-Lizenz',
   close: 'Schließen',
   localNotice: 'Keine Uploads. Kein Tracking. Die Konvertierung bleibt auf diesem Gerät.',
   statusEmpty: 'Geben Sie RIS- oder NBIB-Daten ein, um zu beginnen.',

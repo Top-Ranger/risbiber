@@ -31,6 +31,7 @@ export default {
   privacy: 'Privacy policy',
   legal: 'Legal notice',
   source: 'Source code',
+  licence: 'AGPL-3.0-or-later licence',
   close: 'Close',
   localNotice: 'No uploads. No analytics. Conversion stays on this device.',
   statusEmpty: 'Enter RIS or NBIB data to begin.',
